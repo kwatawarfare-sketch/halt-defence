@@ -1,0 +1,779 @@
+{
+  "synthetic": true,
+  "generated_at": "2026-12-16T20:00:00+00:00",
+  "client": {
+    "name": "Demo Bank Botswana",
+    "domain": "demobank.co.bw",
+    "sector": "bank",
+    "plan": "Halt Watch pilot"
+  },
+  "alerts": [
+    {
+      "id": "AL-1001",
+      "title": "[HIGH] Stealer logs / session cookies: demobank.co.bw",
+      "severity": "high",
+      "score": 69,
+      "critical_infra": false,
+      "status": "pending_review",
+      "source_kind": "telegram",
+      "source": "t.me/demo_leaks_channel",
+      "observed_at": "2026-12-14T20:00+00:00",
+      "excerpt": "WTS fresh stealer logs Botswana, 3.4k logs incl. session cookies for demobank.co.bw internet banking. 450 USD, escrow ok. tg @demo_broker",
+      "entities": {
+        "organisations": [],
+        "domains": [
+          "demobank.co.bw"
+        ],
+        "data_types": [
+          "data.stealer"
+        ],
+        "record_count": 3400,
+        "price": "450 USD",
+        "seller": "@demo_broker",
+        "for_sale": true,
+        "language_hint": "en"
+      },
+      "rules": [
+        "client.domain",
+        "data.stealer",
+        "domain.bw",
+        "geo.botswana",
+        "sale.offer"
+      ],
+      "draft": "Source: telegram / t.me/demo_leaks_channel\nObserved: 2026-12-14T20:00+00:00\nOrganisations: unknown\nDomains: demobank.co.bw\nData: stealer\nRecords: 3400  Price: 450 USD  Seller: @demo_broker\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1002",
+      "title": "[CRITICAL] Data leak: Botswana",
+      "severity": "critical",
+      "score": 70,
+      "critical_infra": false,
+      "status": "pending_review",
+      "source_kind": "forum",
+      "source": "demo-forum / Databases",
+      "observed_at": "2026-12-11T20:00+00:00",
+      "excerpt": "Selling Demo Bank Botswana customer database, 128,000 records: names, Omang, phone +267 71 000 001, balances. Price 3000 USDT. Omang ID sample 123419876 223428765 345612345",
+      "entities": {
+        "organisations": [],
+        "domains": [],
+        "data_types": [
+          "data.dump"
+        ],
+        "record_count": 128000,
+        "price": "3000 USDT",
+        "seller": "demo_seller77",
+        "for_sale": true,
+        "language_hint": "en"
+      },
+      "rules": [
+        "data.dump",
+        "geo.botswana",
+        "national_id.omang",
+        "phone.bw",
+        "sale.offer"
+      ],
+      "draft": "Source: forum / demo-forum / Databases\nObserved: 2026-12-11T20:00+00:00\nOrganisations: unknown\nDomains: none\nData: dump\nRecords: 128000  Price: 3000 USDT  Seller: demo_seller77\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1003",
+      "title": "[HIGH] Leaked credentials: demobank.co.bw",
+      "severity": "high",
+      "score": 52,
+      "critical_infra": false,
+      "status": "pending_review",
+      "source_kind": "paste",
+      "source": "paste-feed",
+      "observed_at": "2026-12-07T20:00+00:00",
+      "excerpt": "combo list mixed africa\nm***@demobank.co.bw:[REDACTED-MEDIUM]\nt***@demobank.co.bw:[REDACTED-MEDIUM]\nk***@demobank.co.bw:[REDACTED-MEDIUM]\n1,200 emails total",
+      "entities": {
+        "organisations": [],
+        "domains": [
+          "demobank.co.bw"
+        ],
+        "data_types": [
+          "data.credentials"
+        ],
+        "record_count": 1200,
+        "price": null,
+        "seller": null,
+        "for_sale": false,
+        "language_hint": "en"
+      },
+      "rules": [
+        "client.domain",
+        "data.credentials",
+        "domain.bw"
+      ],
+      "draft": "Source: paste / paste-feed\nObserved: 2026-12-07T20:00+00:00\nOrganisations: unknown\nDomains: demobank.co.bw\nData: credentials\nRecords: 1200  Price: n/a  Seller: unknown\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1004",
+      "title": "[CRITICAL] Network access offered: demobank.co.bw",
+      "severity": "critical",
+      "score": 73,
+      "critical_infra": false,
+      "status": "pending_review",
+      "source_kind": "market",
+      "source": "demo-market",
+      "observed_at": "2026-12-15T20:00+00:00",
+      "excerpt": "Initial access: VPN access to a Gaborone bank (demobank.co.bw), domain admin, 2,000 users. 8000 USD. PM me",
+      "entities": {
+        "organisations": [],
+        "domains": [
+          "demobank.co.bw"
+        ],
+        "data_types": [
+          "data.access"
+        ],
+        "record_count": 2000,
+        "price": "8000 USD",
+        "seller": "@demo_access",
+        "for_sale": true,
+        "language_hint": "en"
+      },
+      "rules": [
+        "client.domain",
+        "data.access",
+        "domain.bw",
+        "geo.botswana",
+        "sale.offer"
+      ],
+      "draft": "Source: market / demo-market\nObserved: 2026-12-15T20:00+00:00\nOrganisations: unknown\nDomains: demobank.co.bw\nData: access\nRecords: 2000  Price: 8000 USD  Seller: @demo_access\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1005",
+      "title": "[HIGH] Data offered for sale: Mascom",
+      "severity": "high",
+      "score": 53,
+      "critical_infra": true,
+      "status": "pending_review",
+      "source_kind": "telegram",
+      "source": "t.me/demo_osint_bw",
+      "observed_at": "2026-12-13T20:00+00:00",
+      "excerpt": "Dumela rra, go rekisa tshedimosetso ya batho ba Botswana. 40k records Mascom numbers +267 72 000 002. madi: 200 USD",
+      "entities": {
+        "organisations": [
+          "Mascom"
+        ],
+        "domains": [],
+        "data_types": [],
+        "record_count": 40000,
+        "price": "200 USD",
+        "seller": "@demo_osint_bw",
+        "for_sale": true,
+        "language_hint": "tn"
+      },
+      "rules": [
+        "geo.botswana",
+        "org.telco",
+        "phone.bw",
+        "sale.offer"
+      ],
+      "draft": "Source: telegram / t.me/demo_osint_bw\nObserved: 2026-12-13T20:00+00:00\nOrganisations: Mascom\nDomains: none\nData: mention only\nRecords: 40000  Price: 200 USD  Seller: @demo_osint_bw\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nCRITICAL INFRASTRUCTURE: report to bwCSIRT (BOCRA) today.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1006",
+      "title": "[HIGH] Network access offered: Sir Seretse Khama International Airport",
+      "severity": "high",
+      "score": 65,
+      "critical_infra": true,
+      "status": "pending_review",
+      "source_kind": "forum",
+      "source": "demo-forum / Access",
+      "observed_at": "2026-12-16T08:00+00:00",
+      "excerpt": "Selling RDP access to Sir Seretse Khama International Airport contractor network, BW, 1500 USD. tg @demo_ia_broker",
+      "entities": {
+        "organisations": [
+          "Sir Seretse Khama International Airport"
+        ],
+        "domains": [],
+        "data_types": [
+          "data.access"
+        ],
+        "record_count": null,
+        "price": "1500 USD",
+        "seller": "@demo_ia_broker",
+        "for_sale": true,
+        "language_hint": "en"
+      },
+      "rules": [
+        "critical.aviation",
+        "data.access",
+        "geo.bw_code",
+        "sale.offer"
+      ],
+      "draft": "Source: forum / demo-forum / Access\nObserved: 2026-12-16T08:00+00:00\nOrganisations: Sir Seretse Khama International Airport\nDomains: none\nData: access\nRecords: unknown  Price: 1500 USD  Seller: @demo_ia_broker\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nCRITICAL INFRASTRUCTURE: report to bwCSIRT (BOCRA) today.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1007",
+      "title": "[HIGH] Network access offered: gov.bw",
+      "severity": "high",
+      "score": 61,
+      "critical_infra": true,
+      "status": "pending_review",
+      "source_kind": "paste",
+      "source": "paste-feed",
+      "observed_at": "2026-12-04T20:00+00:00",
+      "excerpt": "leaked gov.bw portal admin panel creds, 37 accounts, Botswana ministry staff, dump inside",
+      "entities": {
+        "organisations": [
+          "gov.bw"
+        ],
+        "domains": [],
+        "data_types": [
+          "data.access",
+          "data.credentials",
+          "data.dump"
+        ],
+        "record_count": 37,
+        "price": null,
+        "seller": null,
+        "for_sale": false,
+        "language_hint": "en"
+      },
+      "rules": [
+        "critical.government",
+        "data.access",
+        "data.credentials",
+        "data.dump",
+        "geo.botswana"
+      ],
+      "draft": "Source: paste / paste-feed\nObserved: 2026-12-04T20:00+00:00\nOrganisations: gov.bw\nDomains: none\nData: access, credentials, dump\nRecords: 37  Price: n/a  Seller: unknown\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nCRITICAL INFRASTRUCTURE: report to bwCSIRT (BOCRA) today.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1008",
+      "title": "[HIGH] Stealer logs / session cookies: demobank.co.bw",
+      "severity": "high",
+      "score": 69,
+      "critical_infra": false,
+      "status": "duplicate",
+      "source_kind": "telegram",
+      "source": "t.me/demo_leaks_channel",
+      "observed_at": "2026-12-14T20:00+00:00",
+      "excerpt": "WTS fresh stealer logs Botswana, 3.4k logs incl. session cookies for demobank.co.bw internet banking. 450 USD, escrow ok. tg @demo_broker",
+      "entities": {
+        "organisations": [],
+        "domains": [
+          "demobank.co.bw"
+        ],
+        "data_types": [
+          "data.stealer"
+        ],
+        "record_count": 3400,
+        "price": "450 USD",
+        "seller": "@demo_broker",
+        "for_sale": true,
+        "language_hint": "en"
+      },
+      "rules": [
+        "client.domain",
+        "data.stealer",
+        "domain.bw",
+        "geo.botswana",
+        "sale.offer"
+      ],
+      "draft": "Source: telegram / t.me/demo_leaks_channel\nObserved: 2026-12-14T20:00+00:00\nOrganisations: unknown\nDomains: demobank.co.bw\nData: stealer\nRecords: 3400  Price: 450 USD  Seller: @demo_broker\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": "0b4153815f919245cd5fa5aaaa9fc7e1"
+    },
+    {
+      "id": "AL-1009",
+      "title": "[LOW] Botswana mention: Botswana",
+      "severity": "low",
+      "score": 5,
+      "critical_infra": false,
+      "status": "logged",
+      "source_kind": "forum",
+      "source": "demo-forum / General",
+      "observed_at": "2026-11-26T20:00+00:00",
+      "excerpt": "Anyone visited Maun and the Okavango Delta? Botswana trip tips please",
+      "entities": {
+        "organisations": [],
+        "domains": [],
+        "data_types": [],
+        "record_count": null,
+        "price": null,
+        "seller": "random_user",
+        "for_sale": false,
+        "language_hint": "en"
+      },
+      "rules": [
+        "geo.botswana"
+      ],
+      "draft": "Source: forum / demo-forum / General\nObserved: 2026-11-26T20:00+00:00\nOrganisations: unknown\nDomains: none\nData: mention only\nRecords: unknown  Price: n/a  Seller: random_user\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    },
+    {
+      "id": "AL-1010",
+      "title": "[MEDIUM] Data leak: demobank.co.bw",
+      "severity": "medium",
+      "score": 44,
+      "critical_infra": false,
+      "status": "sent",
+      "source_kind": "breach_feed",
+      "source": "hibp-domain (demo)",
+      "observed_at": "2026-11-16T20:00+00:00",
+      "excerpt": "214 accounts @demobank.co.bw found in a third-party breach (demo shopping site). Data: email, password hashes",
+      "entities": {
+        "organisations": [],
+        "domains": [
+          "demobank.co.bw"
+        ],
+        "data_types": [
+          "data.dump"
+        ],
+        "record_count": 214,
+        "price": null,
+        "seller": null,
+        "for_sale": false,
+        "language_hint": "en"
+      },
+      "rules": [
+        "client.domain",
+        "data.dump",
+        "domain.bw"
+      ],
+      "draft": "Source: breach_feed / hibp-domain (demo)\nObserved: 2026-11-16T20:00+00:00\nOrganisations: unknown\nDomains: demobank.co.bw\nData: dump\nRecords: 214  Price: n/a  Seller: unknown\n\nRecommended actions: force password resets for affected accounts, revoke active sessions, enable MFA, review sign-in logs for the listed domains.\nHalt Defence collects passively. We did not buy, download or contact the seller.",
+      "duplicate_of": null
+    }
+  ],
+  "lookalikes": [
+    {
+      "domain": "dem0bank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": true,
+      "first_seen": "2026-12-09",
+      "ip": "203.0.113.7",
+      "note": "parked"
+    },
+    {
+      "domain": "demobank-co-bw.com",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": true,
+      "first_seen": "2026-12-15",
+      "ip": "198.51.100.88",
+      "note": "mirrors login page"
+    },
+    {
+      "domain": "demobank-login.com",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": true,
+      "first_seen": "2026-12-14",
+      "ip": "198.51.100.23",
+      "note": "phishing kit suspected"
+    },
+    {
+      "domain": "demobank.org.bw",
+      "unicode": "",
+      "fuzzer": "zone-swap",
+      "risk": 8,
+      "registered": true,
+      "first_seen": "2025-03-02",
+      "ip": "192.0.2.10",
+      "note": "registered, no content"
+    },
+    {
+      "domain": "xn--dembank-cjg.co.bw",
+      "unicode": "demоbank.co.bw",
+      "fuzzer": "idn-homoglyph",
+      "risk": 10,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "xn--demobnk-6fg.co.bw",
+      "unicode": "demobаnk.co.bw",
+      "fuzzer": "idn-homoglyph",
+      "risk": 10,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "xn--dmobank-7gg.co.bw",
+      "unicode": "dеmobank.co.bw",
+      "fuzzer": "idn-homoglyph",
+      "risk": 10,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "clemobank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "d3mobank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demo6ank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demo8ank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demob4nk.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.africa",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.app",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.co",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.co.za",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.info",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.net",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.online",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.org",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-co-bw.site",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.africa",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.app",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.co",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.co.za",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.com",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.info",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.net",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.online",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.org",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobankcobw.site",
+      "unicode": "",
+      "fuzzer": "dotted-combo",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "dennobank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "dernobank.co.bw",
+      "unicode": "",
+      "fuzzer": "homoglyph",
+      "risk": 9,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "account-demobank.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "app-demobank.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "botswana-demobank.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "bw-demobank.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-account.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-account.com",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-app.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-app.com",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    },
+    {
+      "domain": "demobank-botswana.co.bw",
+      "unicode": "",
+      "fuzzer": "combosquat",
+      "risk": 8,
+      "registered": false,
+      "first_seen": null,
+      "ip": null,
+      "note": null
+    }
+  ],
+  "lookalike_candidates_total": 237,
+  "audit": {
+    "entries": 10,
+    "chain_ok": true
+  },
+  "stats": {
+    "exposed_accounts": 4814,
+    "open_alerts": 7,
+    "critical_infra": 3,
+    "registered_lookalikes": 4
+  }
+}

@@ -1,0 +1,105 @@
+# Halt Intel watchlist: Botswana terms.
+# Each [[keyword]] is matched case-insensitively on word boundaries.
+# requires_context = true means the term is ambiguous on its own (e.g. "BTC" is also Bitcoin,
+# "Orange" is also a colour) and only counts when another Botswana signal is in the same text.
+# critical = true marks critical national infrastructure: same-day bwCSIRT reporting.
+
+version = 1
+
+[patterns]
+# Any .bw domain, including second-level zones such as .co.bw, .org.bw, .gov.bw, .ac.bw
+domain_bw = '\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+bw\b'
+# Botswana numbers: +267 / 00267 / 267 followed by 7 (landline) or 8 (mobile 7x) digits
+phone_bw = '(?<!\d)(?:\+|00)?267[\s-]?(?:7[1-8](?:[\s-]?\d){6}|[2-6](?:[\s-]?\d){6})(?!\d)'
+# Omang (national ID): 9 digits, 5th digit 1 or 2 (gender). Weak on its own: needs context or volume.
+omang = '\b\d{4}[12]\d{4}\b'
+omang_context = '(?i)\b(omang|national id|id no|id number|identity number)\b'
+
+[[keyword]]
+id = "geo.botswana"
+terms = ["Botswana", "Batswana", "Motswana", "Gaborone", "Francistown", "Maun", "Kasane", "Lobatse", "Selebi-Phikwe", "Palapye", "Serowe", "Molepolole", "Mahalapye", "Jwaneng", "Pula", "BWP"]
+category = "geo"
+weight = 2
+
+[[keyword]]
+id = "geo.bw_code"
+terms = ["BW"]
+category = "geo"
+weight = 1
+requires_context = true
+
+[[keyword]]
+id = "critical.aviation"
+terms = ["Sir Seretse Khama International Airport", "Sir Seretse Khama Airport", "SSKIA", "SSKA", "Air Botswana", "CAAB", "Civil Aviation Authority of Botswana", "Maun International Airport", "Kasane Airport"]
+category = "critical_infra"
+weight = 5
+critical = true
+
+[[keyword]]
+id = "critical.government"
+terms = ["gov.bw", "Government of Botswana", "BURS", "Botswana Unified Revenue Service", "Ministry of Finance", "Ministry of Health", "Ministry of Defence", "Ministry of Justice", "Department of Immigration", "Office of the President", "BOCRA", "bwCSIRT", "Botswana Police", "BPS", "Botswana Defence Force", "BDF", "DIS Botswana", "Directorate of Intelligence and Security", "IEC Botswana"]
+category = "critical_infra"
+weight = 5
+critical = true
+
+[[keyword]]
+id = "critical.finance"
+terms = ["Bank of Botswana", "BoB", "Botswana Stock Exchange", "BSE", "NBFIRA"]
+category = "critical_infra"
+weight = 5
+critical = true
+
+[[keyword]]
+id = "critical.utilities"
+terms = ["Botswana Power Corporation", "BPC", "Water Utilities Corporation", "WUC", "BoFiNet", "Debswana"]
+category = "critical_infra"
+weight = 5
+critical = true
+
+[[keyword]]
+id = "org.telco"
+terms = ["Mascom", "MyZaka", "Orange Botswana", "Orange Money", "BTC", "Botswana Telecommunications", "beMOBILE", "Smega"]
+category = "org"
+weight = 3
+critical = true
+requires_context = true
+
+[[keyword]]
+id = "org.bank"
+terms = ["First National Bank Botswana", "FNB Botswana", "FNBB", "Absa Botswana", "Stanbic Bank Botswana", "Standard Chartered Botswana", "BancABC", "Access Bank Botswana", "Bank Gaborone", "BBS Bank", "Botswana Savings Bank", "BSB", "First Capital Bank", "Letshego"]
+category = "org"
+weight = 3
+
+[[keyword]]
+id = "data.credentials"
+terms = ["combo", "combolist", "combos", "credentials", "creds", "email:pass", "mail:pass", "user:pass", "passwords", "logins"]
+category = "data_type"
+weight = 3
+
+[[keyword]]
+id = "data.stealer"
+terms = ["stealer logs", "stealer", "logs", "cookies", "session cookies", "redline", "lumma", "vidar", "raccoon", "infostealer"]
+category = "data_type"
+weight = 4
+
+[[keyword]]
+id = "data.access"
+terms = ["initial access", "access for sale", "RDP", "VPN access", "citrix", "webshell", "domain admin", "shell access", "admin panel"]
+category = "data_type"
+weight = 5
+
+[[keyword]]
+id = "data.dump"
+terms = ["database", "db dump", "dump", "leak", "leaked", "breach", "breached", "fullz", "KYC", "passport scans", "sql"]
+category = "data_type"
+weight = 3
+
+[[keyword]]
+id = "sale.offer"
+terms = ["selling", "for sale", "WTS", "price", "escrow", "USD", "USDT", "XMR", "Monero", "DM me", "PM me", "rekisa", "go rekisa"]
+category = "sale"
+weight = 2
+
+# Light Setswana markers used only to flag a post for translation by the LLM agent.
+[setswana]
+markers = ["dumela", "rra", "mma", "rekisa", "go rekisa", "madi", "tshedimosetso", "ke a leboga", "le kae", "gape", "jaanong", "batho"]

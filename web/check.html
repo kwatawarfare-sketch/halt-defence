@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halt Check · Has your email leaked?</title>
+<meta name="description" content="Free check for Batswana: has your email appeared in a data leak? Your email never leaves your device.">
+<link rel="icon" href="assets/blackhalt-emblem.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/halt.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/blackhalt-emblem.svg" alt="">
+  <div class="brand">HALT <span>CHECK</span></div>
+  <nav><a href="check.html" class="on">Check</a><a href="index.html">For organisations</a></nav>
+</header>
+<div class="banner">DEMO · SYNTHETIC LEAK INDEX · TRY <span id="try" class="mono"></span></div>
+
+<section class="hero">
+  <img src="assets/blackhalt-emblem.svg" alt="Blackhalt">
+  <h1>Has your email leaked?</h1>
+  <p>Free for every Motswana. Check whether your email shows up in a known data leak. Your email never leaves your phone: only the first 5 characters of a scrambled code are sent.</p>
+  <form class="check" id="f">
+    <input id="email" type="email" required placeholder="you@example.co.bw" autocomplete="email" inputmode="email">
+    <button class="primary" type="submit">Check</button>
+  </form>
+  <div class="result" id="result"></div>
+</section>
+
+<section class="how">
+  <div class="card"><div class="label">01 · Scramble</div><p>Your browser turns your email into a SHA-1 code. The email itself is never sent.</p></div>
+  <div class="card"><div class="label">02 · Ask by prefix</div><p>Only the first 5 characters go to Halt. Thousands of emails share them, so we can't tell which is yours.</p></div>
+  <div class="card"><div class="label">03 · Match on device</div><p>We send back every match for that prefix and your phone compares the rest. We never show passwords.</p></div>
+</section>
+<footer style="text-align:center">HALT DEFENCE · A BLACKHALT PRODUCT · WE NEVER STORE THE EMAILS YOU CHECK</footer>
+
+<script>
+// Range endpoint: static demo files now; production uses the Supabase edge function /halt-check/range/{prefix}.
+const RANGE_URL = (p) => `data/range/${p}.txt`;
+
+async function sha1Hex(s) {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+function show(hit, html, trace) {
+  const r = document.getElementById("result");
+  r.className = "result" + (hit ? " hit" : "");
+  r.style.display = "block";
+  r.innerHTML = html + `<div class="trace">Sent to server: ${trace}</div>`;
+}
+
+document.getElementById("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const h = await sha1Hex(email);
+  const prefix = h.slice(0, 5), suffix = h.slice(5);
+  let lines = [];
+  try {
+    const res = await fetch(RANGE_URL(prefix));
+    if (res.ok) lines = (await res.text()).trim().split("\n");
+  } catch (_) {}
+  const match = lines.map((l) => l.split(":")).find(([s]) => s === suffix);
+  if (match) {
+    const n = Number(match[1]);
+    show(true, `<h3>Found in ${n} leak${n > 1 ? "s" : ""}.</h3>
+      <p>Your email appeared in data that leaked online. Do this today:</p>
+      <ul><li>Change the password for this email, and anywhere you reused it.</li>
+      <li>Turn on two-step verification (an app or SMS code).</li>
+      <li>Watch for fake bank, Orange Money, MyZaka or Smega messages asking for PINs. Your bank never asks for your PIN.</li></ul>`,
+      `${prefix} (5 of 40 characters)`);
+  } else {
+    show(false, `<h3>Not found in our index.</h3><p>Good news: this email isn't in the leaks Halt knows about. Keep using a unique password and two-step verification.</p>`,
+      `${prefix} (5 of 40 characters)`);
+  }
+});
+
+fetch("data/check-demo-emails.json").then((r) => r.json()).then((e) => {
+  document.getElementById("try").textContent = e[0];
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halt Watch · Halt Defence</title>
+<link rel="icon" href="assets/blackhalt-emblem.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/halt.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/blackhalt-emblem.svg" alt="">
+  <div class="brand">HALT <span>DEFENCE</span></div>
+  <nav>
+    <a href="index.html" class="on">Watch</a>
+    <a href="#intel">Intel</a>
+    <a href="#lookalikes">Look-alikes</a>
+    <a href="check.html">Check</a>
+  </nav>
+</header>
+<div class="banner" id="banner">DEMO · SYNTHETIC DATA · ALL ORGANISATIONS, PEOPLE AND HANDLES ARE FICTITIOUS</div>
+
+<main>
+  <div class="label" id="client"></div>
+  <div class="grid kpis" style="margin-top:14px">
+    <div class="card kpi alert"><div class="label">Awaiting analyst</div><div class="v" id="k-open">–</div><div class="s">high / critical alerts</div></div>
+    <div class="card kpi alert"><div class="label">Critical infrastructure</div><div class="v" id="k-ci">–</div><div class="s">same-day bwCSIRT report</div></div>
+    <div class="card kpi"><div class="label">Exposed accounts</div><div class="v" id="k-exp">–</div><div class="s">client domain, last 30 days</div></div>
+    <div class="card kpi"><div class="label">Live look-alikes</div><div class="v" id="k-look">–</div><div class="s" id="k-look-s"></div></div>
+  </div>
+
+  <h2 id="intel">Alerts <span class="count" id="alert-count"></span></h2>
+  <div class="grid split">
+    <div class="card" style="padding:0">
+      <table>
+        <thead><tr><th>Severity</th><th>Finding</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody id="alerts"></tbody>
+      </table>
+    </div>
+    <div class="card detail" id="detail"><div class="label">Select an alert</div></div>
+  </div>
+
+  <h2 id="lookalikes">Look-alike domains <span class="count" id="look-count"></span></h2>
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>Domain</th><th>Technique</th><th>Risk</th><th>Status</th><th>First seen</th></tr></thead>
+      <tbody id="looks"></tbody>
+    </table>
+  </div>
+
+  <h2>Audit</h2>
+  <div class="card mono" id="audit" style="font-size:13px;color:var(--ok)"></div>
+</main>
+<footer>HALT DEFENCE · A BLACKHALT PRODUCT · PASSIVE COLLECTION ONLY · WE NEVER BUY DATA OR CONTACT SELLERS</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("en-GB", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Africa/Gaborone"}) : "–";
+const statusLabel = {pending_review:"Awaiting analyst", sent:"Sent to client", approved:"Approved", dismissed:"Dismissed", duplicate:"Duplicate", logged:"Logged"};
+let DATA;
+
+function renderDetail(a) {
+  const e = a.entities;
+  $("#detail").innerHTML = `
+    <div><span class="sev ${a.severity}">${a.severity}</span> <span class="label" style="margin-left:8px">${esc(a.id)} · score ${a.score}</span></div>
+    <h3>${esc(a.title.replace(/^\[\w+\]\s*/, ""))}</h3>
+    <div class="label">${esc(a.source_kind)} · ${esc(a.source)} · ${fmtDate(a.observed_at)}</div>
+    ${a.critical_infra ? `<div class="ci-box"><b>CRITICAL INFRASTRUCTURE.</b> Report to bwCSIRT (BOCRA) before 23:59 today.</div>` : ""}
+    <div class="label" style="margin-top:16px">Extracted</div>
+    <table style="margin-top:6px"><tbody>
+      <tr><td class="muted">Organisations</td><td>${esc(e.organisations.join(", ") || "–")}</td></tr>
+      <tr><td class="muted">Domains</td><td>${esc(e.domains.join(", ") || "–")}</td></tr>
+      <tr><td class="muted">Records</td><td>${e.record_count ? e.record_count.toLocaleString() : "–"}</td></tr>
+      <tr><td class="muted">Price</td><td>${esc(e.price || "–")}</td></tr>
+      <tr><td class="muted">Seller</td><td class="mono">${esc(e.seller || "–")}</td></tr>
+      <tr><td class="muted">Language</td><td>${e.language_hint === "tn" ? "Setswana (sent to translation)" : "English"}</td></tr>
+    </tbody></table>
+    <div class="label" style="margin-top:16px">Redacted excerpt</div>
+    <pre>${esc(a.excerpt)}</pre>
+    <div class="label" style="margin-top:16px">Alert draft</div>
+    <pre>${esc(a.draft)}</pre>
+    <div class="actions">
+      ${a.status === "pending_review" ? `<button class="primary" onclick="review('${a.id}','approved')">Approve &amp; send</button><button onclick="review('${a.id}','dismissed')">Dismiss</button>` : ""}
+      ${a.critical_infra ? `<button class="danger" onclick="alert('Demo: opens the bwCSIRT report form pre-filled with this draft.')">Report to bwCSIRT</button>` : ""}
+    </div>`;
+}
+
+function review(id, status) {
+  const a = DATA.alerts.find((x) => x.id === id);
+  a.status = status === "approved" ? "sent" : "dismissed";
+  renderAlerts(); renderDetail(a); renderKpis();
+}
+
+function renderAlerts() {
+  const rows = DATA.alerts.slice().sort((x, y) => (x.status === "duplicate") - (y.status === "duplicate") || y.score - x.score);
+  $("#alert-count").textContent = rows.filter((a) => a.status !== "duplicate").length;
+  $("#alerts").innerHTML = rows.map((a) => `
+    <tr class="row ${a.status === "duplicate" ? "dup" : ""}" data-id="${a.id}">
+      <td><span class="sev ${a.severity}">${a.severity}</span></td>
+      <td>${esc(a.title.replace(/^\[\w+\]\s*/, ""))} ${a.critical_infra ? '<span class="tag ci">Critical infra</span>' : ""}
+        <div class="sub">${esc([a.entities.record_count ? a.entities.record_count.toLocaleString() + " records" : "", a.entities.price || ""].filter(Boolean).join(" · "))}</div></td>
+      <td class="muted">${esc(a.source_kind)}<div class="sub">${fmtDate(a.observed_at)}</div></td>
+      <td>${a.status === "pending_review" ? '<span class="live">● </span>' : ""}${statusLabel[a.status] || a.status}</td>
+    </tr>`).join("");
+  document.querySelectorAll("tr.row").forEach((tr) => tr.onclick = () => renderDetail(DATA.alerts.find((a) => a.id === tr.dataset.id)));
+}
+
+function renderKpis() {
+  const open = DATA.alerts.filter((a) => a.status === "pending_review").length;
+  $("#k-open").textContent = open;
+  $("#k-ci").textContent = DATA.alerts.filter((a) => a.critical_infra && a.status === "pending_review").length;
+  $("#k-exp").textContent = DATA.stats.exposed_accounts.toLocaleString();
+  $("#k-look").textContent = DATA.stats.registered_lookalikes;
+  $("#k-look-s").textContent = `of ${DATA.lookalike_candidates_total} permutations checked`;
+}
+
+function renderLooks() {
+  $("#look-count").textContent = `${DATA.lookalikes.length} of ${DATA.lookalike_candidates_total}`;
+  $("#looks").innerHTML = DATA.lookalikes.map((l) => `
+    <tr ${l.registered ? "" : 'style="opacity:.6"'}>
+      <td class="mono">${esc(l.unicode || l.domain)}${l.unicode ? `<div class="sub">${esc(l.domain)}</div>` : ""}</td>
+      <td class="muted">${esc(l.fuzzer)}</td>
+      <td>${l.risk}/10</td>
+      <td>${l.registered ? `<span class="live">● Registered</span><div class="sub">${esc(l.ip)} · ${esc(l.note)}</div>` : '<span class="muted">Not registered</span>'}</td>
+      <td class="muted">${l.first_seen || "–"}</td>
+    </tr>`).join("");
+}
+
+fetch("data/demo.json").then((r) => r.json()).then((d) => {
+  DATA = d;
+  $("#client").textContent = `${d.client.name} · ${d.client.domain} · ${d.client.plan}`;
+  renderKpis(); renderAlerts(); renderLooks();
+  $("#audit").innerHTML = `${d.audit.entries} entries · hash chain ${d.audit.chain_ok ? "verified ✓" : '<span class="live">BROKEN</span>'} · every collection, triage and review is logged`;
+  const first = DATA.alerts.find((a) => a.critical_infra) || DATA.alerts[0];
+  renderDetail(first);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Core MVP (matcher, look-alike scanner, triage, demo) needs only the Python 3.11+ standard library.
+# Optional collectors:
+telethon>=1.36        # collectors/telegram_reader.py (needs a research account)
