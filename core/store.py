@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -23,9 +24,12 @@ class Store:
         h = {"apikey": self.key, "Authorization": f"Bearer {self.key}", "Content-Type": "application/json", **(headers or {})}
         data = json.dumps(body, default=str).encode() if body is not None else None
         req = urllib.request.Request(f"{self.url}/rest/v1/{path}", data=data, headers=h, method=method)
-        with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else None
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"{method} {path.split('?')[0]} -> {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}") from None
 
     def upsert(self, table: str, rows: list[dict], on_conflict: str, ignore_duplicates: bool = False) -> int:
         if not rows:

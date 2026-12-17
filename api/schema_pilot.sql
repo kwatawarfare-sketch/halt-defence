@@ -405,3 +405,8 @@ begin
 end $$;
 grant execute on function halt_check_domain(text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ON CONFLICT needs a real unique constraint (not a partial index).
+drop index if exists alerts_fp_idx;
+do $$ begin alter table alerts add constraint alerts_fingerprint_key unique (fingerprint);
+exception when duplicate_table or duplicate_object then null; end $$;

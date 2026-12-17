@@ -108,7 +108,8 @@ def findings_for(domain: str, org: dict, intel: dict, live_dns: bool = True) -> 
         try:
             cands = lookalike.resolve_all(lookalike.generate(domain), workers=32, timeout=2.5)
             for c in cands:
-                if c.resolves and c.risk >= 6:
+                short = len(lookalike.split_domain(domain)[0]) <= 4
+                if c.resolves and c.risk >= 6 and not (short and c.fuzzer in ("tld-swap", "zone-swap")):
                     host = c.domain
                     if host == domain:
                         continue
@@ -177,7 +178,7 @@ def run_watch(store, run_log=print, live_dns: bool = True) -> dict:
         stats["errors"].append(f"hibp catalogue: {e}")
     for s in store.select("infostealer_stats", "select=*&order=day.asc"):
         intel["stealers"][s["domain"]] = s
-    existing = {e["fingerprint"] for e in store.select("exposures", "select=fingerprint")}
+    existing = {a["fingerprint"] for a in store.select("alerts", "select=fingerprint&fingerprint=not.is.null")}
     for org in orgs:
         stats["orgs"] += 1
         for d in [x for x in doms if x["org_id"] == org["id"] and x["verified"]]:
