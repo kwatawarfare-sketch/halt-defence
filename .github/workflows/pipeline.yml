@@ -1,0 +1,31 @@
+name: intel-pipeline
+on:
+  schedule:
+    - cron: "7 * * * *"     # hourly: Botswana + global claims, news, phishing, Watch matching + alerts
+    - cron: "40 0 * * *"    # daily 02:40 Gaborone: + SADC, infostealers, CT inventory, KEV, look-alike DNS
+  workflow_dispatch:
+    inputs:
+      mode: { description: "hourly | daily | watch", default: "hourly" }
+concurrency: { group: pipeline, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Run pipeline
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          HALT_MAIL_FROM: ${{ vars.HALT_MAIL_FROM }}
+          HALT_MAIL_ALLOWLIST: ${{ vars.HALT_MAIL_ALLOWLIST }}
+          HALT_AUTONOMY: ${{ vars.HALT_AUTONOMY }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "40 0 * * *" ]; then MODE=daily; else MODE=hourly; fi
+          fi
+          python scripts/run_pipeline.py --mode "$MODE"

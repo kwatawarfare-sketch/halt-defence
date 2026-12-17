@@ -2,7 +2,7 @@
 -- Run in a DEDICATED Supabase project (never the Blackhalt Safety database).
 -- Every table has Row Level Security. Collectors and triage write with the service role only.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ───────────────────────── enums ─────────────────────────
 do $$ begin
@@ -40,7 +40,7 @@ create table if not exists domains (
   org_id             uuid not null references orgs(id) on delete cascade,
   domain             text not null unique check (domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'),
   verified           boolean not null default false,       -- DNS TXT proof of ownership before monitoring
-  verification_token text not null default encode(gen_random_bytes(16), 'hex'),
+  verification_token text not null default encode(extensions.gen_random_bytes(16), 'hex'),
   verified_at        timestamptz,
   created_at         timestamptz not null default now()
 );
@@ -140,7 +140,7 @@ begin
   perform pg_advisory_xact_lock(4242);
   select hash into last from audit_log order by id desc limit 1;
   new.prev_hash := coalesce(last, repeat('0', 64));
-  new.hash := encode(digest(concat_ws('|', new.at, new.actor, new.action, new.entity, new.entity_id,
+  new.hash := encode(extensions.digest(concat_ws('|', new.at, new.actor, new.action, new.entity, new.entity_id,
                                        new.details::text, new.prev_hash), 'sha256'), 'hex');
   return new;
 end $$;

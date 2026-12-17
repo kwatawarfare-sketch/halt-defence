@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
+<title>Halt Defence console</title></head><body>
+<main>
+<section id="login" class="narrow hide" style="max-width:460px">
+  <div class="label">Halt Defence console</div><h1 style="font-size:34px;font-weight:900;margin:10px 0 18px">Sign in</h1>
+  <form id="lf"><label class="f"><span>Email</span><input class="i" name="email" type="email" required autocomplete="username"></label>
+  <label class="f"><span>Password</span><input class="i" name="password" type="password" autocomplete="current-password"></label>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="primary">Sign in</button><button type="button" id="magic">Email me a sign-in link</button></div>
+  <div class="msg" id="lm"></div></form>
+  <p class="muted" style="margin-top:22px;font-size:13px">Accounts are created by Blackhalt administrators only. There is no public sign-up.</p>
+</section>
+<section id="pw" class="narrow hide" style="max-width:460px"><h1 style="font-size:30px;font-weight:900;margin:10px 0">Set a new password</h1>
+  <form id="pf"><label class="f"><span>New password (12+ characters)</span><input class="i" name="p" type="password" minlength="12" required autocomplete="new-password"></label>
+  <div style="margin-top:16px"><button class="primary">Save</button></div><div class="msg" id="pm"></div></form></section>
+<section id="app" class="hide">
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="label" id="who"></div><h1 style="font-size:34px;font-weight:900;margin-top:6px" id="title">Console</h1></div>
+  <div style="margin-left:auto;display:flex;gap:8px"><button id="chpw">Change password</button><button id="out">Sign out</button></div></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</section>
+</main>
+<script>
+header("console.html");
+let ROLE = null, USER = null;
+const T = {
+  admin: [["queue", "Review queue"], ["cases", "Disclose cases"], ["orgs", "Clients"], ["users", "Users"], ["outbox", "Outbox"], ["audit", "Audit log"]],
+  analyst: [["queue", "Review queue"], ["cases", "Disclose cases"], ["outbox", "Outbox"], ["audit", "Audit log"]],
+  client: [["mine", "Alerts"], ["domains", "Domains"]],
+};
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("#login").classList.remove("hide"); $("#app").classList.add("hide"); return; }
+  USER = session.user;
+  if (USER.user_metadata?.must_change_password) { $("#login").classList.add("hide"); $("#pw").classList.remove("hide"); return; }
+  const { data: role } = await sb.rpc("my_role"); ROLE = role;
+  $("#login").classList.add("hide"); $("#pw").classList.add("hide"); $("#app").classList.remove("hide");
+  $("#who").textContent = `${USER.email} · ${ROLE || "no role assigned"}`;
+  if (!ROLE) { $("#view").innerHTML = '<div class="card">Your account has no role yet. Ask a Blackhalt administrator.</div>'; return; }
+  $("#title").textContent = ROLE === "client" ? "Halt Watch" : "Operations";
+  $("#tabs").innerHTML = T[ROLE].map(([k, t]) => `<button data-v="${k}">${t}</button>`).join("");
+  $$("#tabs button").forEach((b) => b.onclick = () => go(b.dataset.v));
+  go(T[ROLE][0][0]);
+}
+function go(v) { $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); $("#view").innerHTML = '<div class="muted">Loading…</div>'; VIEWS[v](); }
+async function call(fn, args) { const { error } = await sb.rpc(fn, args); if (error) { alert(error.message); return false; } return true; }
+
+const VIEWS = {
+  async queue() {
+    const [al, inc] = await Promise.all([
+      sb.from("alerts").select("id,title,body,severity,status,critical_infra,bwcsirt_due_by,bwcsirt_reported_at,bwcsirt_reference,created_at,org_id,orgs(name,is_test)").in("status", ["pending_review", "draft", "approved"]).order("created_at", { ascending: false }).limit(200),
+      sb.from("incidents").select("id,victim,domain,group_name,country,severity,critical_infra,status,discovered_at,raw,post_url").in("status", ["pending_review", "draft"]).in("severity", ["high", "critical"]).order("discovered_at", { ascending: false }).limit(100),
+    ]);
+    const pend = (al.data || []).filter((a) => a.status !== "approved" || (a.critical_infra && !a.bwcsirt_reported_at));
+    $("#view").innerHTML = `<h2>Watch alerts awaiting review <span class="count">${pend.length}</span></h2>
+      <div class="card scroll"><table><thead><tr><th>Raised</th><th>Client</th><th>Alert</th><th>Severity</th><th>Status</th><th></th></tr></thead><tbody>${pend.map((a) => `
+      <tr><td class="mono">${day(a.created_at)}</td><td>${esc(a.orgs?.name)}${a.orgs?.is_test ? ' <span class="tag">test</span>' : ""}</td>
+      <td>${esc(a.title)}${a.critical_infra ? `<div class="sub" style="color:var(--signal)">bwCSIRT due ${esc(new Date(a.bwcsirt_due_by).toLocaleString("en-GB", { timeZone: "Africa/Gaborone" }))}${a.bwcsirt_reported_at ? " · reported " + esc(a.bwcsirt_reference || "") : ""}</div>` : ""}
+      <details><summary class="pill" style="cursor:pointer">email preview</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--ok)">${esc(a.body)}</pre></details></td>
+      <td>${sev(a.severity)}</td><td class="pill">${esc(a.status)}</td>
+      <td style="white-space:nowrap">${a.status !== "approved" ? `<button class="primary" data-a="${a.id}" data-d="approve">Approve</button> <button data-a="${a.id}" data-d="dismiss">Dismiss</button>` : ""}
+      ${a.critical_infra && !a.bwcsirt_reported_at ? ` <button class="danger" data-b="${a.id}">Log bwCSIRT report</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">Nothing waiting.</td></tr>'}</tbody></table></div>
+      <h2>Intel: high and critical leak-site listings to review <span class="count">${(inc.data || []).length}</span></h2>
+      <div class="card scroll"><table><thead><tr><th>Listed</th><th>Organisation</th><th>Group</th><th>Country</th><th>Severity</th><th>Corroboration</th><th></th></tr></thead><tbody>${(inc.data || []).map((i) => `
+      <tr><td class="mono">${day(i.discovered_at)}</td><td>${esc(i.victim)}${i.critical_infra ? ' <span class="tag ci">critical</span>' : ""}<div class="sub">${esc(i.domain || "")}</div></td><td>${esc(i.group_name)}</td><td>${esc(i.country || "")}</td><td>${sev(i.severity)}</td><td class="pill">${esc((i.raw?.sources || []).join(", "))}</td>
+      <td style="white-space:nowrap"><button class="primary" data-i="${i.id}" data-d="approve">Approve</button> <button data-i="${i.id}" data-d="dismiss">Dismiss</button></td></tr>`).join("") || '<tr><td colspan="7" class="muted">Nothing waiting.</td></tr>'}</tbody></table></div>`;
+    $$("[data-a]").forEach((b) => b.onclick = async () => { const note = prompt(`${b.dataset.d} — note for the audit log (optional)`); if (note === null) return; if (await call("review_alert", { p_alert: b.dataset.a, p_decision: b.dataset.d, p_note: note || null })) go("queue"); });
+    $$("[data-i]").forEach((b) => b.onclick = async () => { const note = prompt(`${b.dataset.d} — note (optional)`); if (note === null) return; if (await call("review_incident", { p_incident: b.dataset.i, p_decision: b.dataset.d, p_note: note || null })) go("queue"); });
+    $$("[data-b]").forEach((b) => b.onclick = async () => { const ref = prompt("bwCSIRT reference / ticket number"); if (!ref) return; if (await call("record_bwcsirt_report", { p_alert: b.dataset.b, p_reference: ref })) go("queue"); });
+  },
+  async cases() {
+    const { data } = await sb.from("disclosure_cases").select("*").order("created_at", { ascending: false }).limit(200);
+    $("#view").innerHTML = `<h2>Disclosure cases <span class="count">${(data || []).length}</span></h2><div class="grid split"><div class="card scroll"><table><thead><tr><th>Ref</th><th>Received</th><th>Organisation</th><th>Status</th><th>Flags</th></tr></thead><tbody>${(data || []).map((c) => `
+      <tr class="row" data-c="${c.id}"><td class="mono">${esc(c.ref)}</td><td class="mono">${day(c.created_at)}</td><td>${esc(c.target_org)}<div class="sub">${esc(c.vuln_type)}</div></td><td class="pill">${esc(c.status)}</td>
+      <td>${c.extortion_flag ? '<span class="sev critical">extortion</span> ' : ""}${c.critical_infra ? '<span class="tag ci">critical</span>' : ""}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No cases yet.</td></tr>'}</tbody></table></div><div class="card detail" id="cd"><span class="muted">Select a case.</span></div></div>`;
+    $$("[data-c]").forEach((r) => r.onclick = async () => {
+      const c = data.find((x) => x.id === r.dataset.c);
+      const { data: ev } = await sb.from("disclosure_events").select("*").eq("case_id", c.id).order("at");
+      $("#cd").innerHTML = `<div class="label">${esc(c.ref)}</div><h3>${esc(c.target_org)}</h3>
+        ${c.extortion_flag ? '<div class="ci-box"><b>Extortion flag.</b> Payment language detected. No negotiation; never bounty-eligible; consider police referral.</div>' : ""}
+        ${c.critical_infra ? '<div class="ci-box"><b>Critical infrastructure.</b> Refer to bwCSIRT the same day once validated.</div>' : ""}
+        <div class="kv"><div>Asset</div><div>${esc(c.target_asset)}</div><div>Type</div><div>${esc(c.vuln_type)}</div><div>Reporter</div><div>${esc(c.reporter_alias || "anonymous")} ${c.reporter_contact ? "· " + esc(c.reporter_contact) : ""}</div><div>Personal data seen</div><div>${c.personal_data_seen ? "yes" : "no"}</div><div>Severity</div><div>${sev(c.severity)}</div><div>Bounty</div><div>${esc(c.bounty_status)}</div></div>
+        <pre>${esc(c.summary)}\n\n${esc(c.steps || "")}\n\n${esc(c.impact || "")}</pre>
+        <h3 style="font-size:14px">Timeline</h3>${(ev || []).map((e) => `<div style="font-size:13px;margin-top:6px"><span class="pill">${day(e.at)} · ${esc(e.actor)} · ${esc(e.kind)}${e.public ? " · visible to reporter" : ""}</span><br>${esc(e.body)}</div>`).join("")}
+        <h3 style="font-size:14px;margin-top:18px">Update</h3>
+        <div class="row2"><select class="i" id="cs"><option value="">status…</option>${["triage","validated","org_notified","resolved","rejected","duplicate"].map((s) => `<option>${s}</option>`).join("")}</select>
+        <select class="i" id="cv"><option value="">severity…</option>${["low","medium","high","critical"].map((s) => `<option>${s}</option>`).join("")}</select></div>
+        <select class="i" id="cb" style="margin-top:10px"><option value="">bounty…</option>${["not_assessed","eligible","ineligible","paid_by_client"].map((s) => `<option>${s}</option>`).join("")}</select>
+        <textarea class="i" id="cn" placeholder="note" style="margin-top:10px;min-height:70px"></textarea>
+        <label style="font-size:13px;display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="cp"> visible to reporter</label>
+        <div class="actions"><button class="primary" id="cu">Save</button><button class="danger" data-r="bwcsirt">Refer to bwCSIRT</button><button class="danger" data-r="police">Refer to police</button><button data-r="organisation">Mark org notified</button></div>
+        <p class="muted" style="font-size:12px;margin-top:10px">Referrals record the receiver's reference. Send the actual report outside the system after the Blackhalt lead approves it.</p>`;
+      $("#cu").onclick = async () => { if (await call("case_update", { p_case: c.id, p_status: $("#cs").value || null, p_note: $("#cn").value || null, p_public: $("#cp").checked, p_severity: $("#cv").value || null, p_bounty: $("#cb").value || null })) go("cases"); };
+      $$("[data-r]", $("#cd")).forEach((b) => b.onclick = async () => { const ref = prompt(`Reference given by ${b.dataset.r} (or blank)`); if (ref === null) return; if (await call("case_refer", { p_case: c.id, p_to: b.dataset.r, p_reference: ref, p_note: $("#cn").value || null })) go("cases"); });
+    });
+  },
+  async orgs() {
+    const [{ data: orgs }, { data: doms }] = await Promise.all([sb.from("orgs").select("*").order("created_at"), sb.from("domains").select("*")]);
+    $("#view").innerHTML = `<h2>Clients <span class="count">${(orgs || []).length}</span></h2>${(orgs || []).map((o) => `
+      <div class="card" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="font-size:18px">${esc(o.name)}</h3>${o.is_test ? '<span class="tag">test</span>' : ""}${o.is_critical_infra ? '<span class="tag ci">critical infrastructure</span>' : ""}
+      <span class="pill">${esc(o.sector || "")} · alerts to ${esc(o.contact_email || "no contact")}</span><button style="margin-left:auto" data-w="${o.id}" data-on="${!o.watch_enabled}">${o.watch_enabled ? "Pause Watch" : "Resume Watch"}</button></div>
+      <table style="margin-top:10px"><thead><tr><th>Domain</th><th>Verified</th><th>Verification</th><th></th></tr></thead><tbody>${(doms || []).filter((d) => d.org_id === o.id).map((d) => `
+      <tr><td class="mono">${esc(d.domain)}</td><td>${d.verified ? `yes · ${esc(d.verify_method || "")}` : '<span class="live">pending</span>'}</td>
+      <td class="pill" style="word-break:break-all">TXT halt-verify=${esc(d.verification_token)}</td><td>${d.verified ? "" : `<button data-vd="${d.id}">Verify by contract</button>`}</td></tr>`).join("")}</tbody></table>
+      <form data-add="${o.id}" style="display:flex;gap:8px;margin-top:10px"><input class="i" name="d" placeholder="add domain, e.g. bank.co.bw" required><button>Add</button></form></div>`).join("")}
+      <h2>Onboard a client</h2><form id="no" class="card"><div class="row2"><label class="f"><span>Organisation</span><input class="i" name="n" required></label><label class="f"><span>Sector</span><input class="i" name="s" placeholder="bank, telco, utility…"></label></div>
+      <div class="row2"><label class="f"><span>Alert contact name</span><input class="i" name="cn"></label><label class="f"><span>Alert contact email</span><input class="i" name="ce" type="email"></label></div>
+      <label style="display:flex;gap:8px;margin-top:12px;font-size:14px"><input type="checkbox" name="ci"> Critical infrastructure (same-day bwCSIRT)</label>
+      <label style="display:flex;gap:8px;margin-top:6px;font-size:14px"><input type="checkbox" name="t"> Test organisation</label>
+      <div style="margin-top:14px"><button class="primary">Create client</button></div></form>`;
+    $$("[data-w]").forEach((b) => b.onclick = async () => { if (await call("admin_set_watch", { p_org: b.dataset.w, p_enabled: b.dataset.on === "true" })) go("orgs"); });
+    $$("[data-vd]").forEach((b) => b.onclick = async () => { const r = prompt("Authority for monitoring (contract / letter reference, min 10 characters)"); if (!r) return; if (await call("admin_verify_domain", { p_domain: b.dataset.vd, p_reason: r })) go("orgs"); });
+    $$("[data-add]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); if (await call("admin_add_domain", { p_org: f.dataset.add, p_domain: f.d.value })) go("orgs"); });
+    $("#no").onsubmit = async (e) => { e.preventDefault(); const f = e.target;
+      if (await call("admin_create_org", { p_name: f.n.value, p_sector: f.s.value || null, p_critical: f.ci.checked, p_contact_name: f.cn.value || null, p_contact_email: f.ce.value || null, p_is_test: f.t.checked })) go("orgs"); };
+  },
+  async users() {
+    const { data: { session } } = await sb.auth.getSession();
+    const h = { Authorization: `Bearer ${session.access_token}`, apikey: C.key, "Content-Type": "application/json" };
+    const [u, { data: orgs }] = await Promise.all([fetch(`${FN}/admin-users`, { headers: h }).then((r) => r.json()), sb.from("orgs").select("id,name")]);
+    const on = (id) => orgs?.find((o) => o.id === id)?.name || id;
+    $("#view").innerHTML = `<h2>Users <span class="count">${(u.users || []).length}</span></h2><div class="card scroll"><table><thead><tr><th>Email</th><th>Role</th><th>Organisation</th><th>Last sign-in</th></tr></thead><tbody>${(u.users || []).map((x) => `
+      <tr><td>${esc(x.email)}</td><td class="pill">${esc(x.role || "none")}</td><td>${(x.orgs || []).map(on).map(esc).join(", ")}</td><td class="mono">${day(x.last_sign_in_at)}</td></tr>`).join("")}</tbody></table></div>
+      <h2>Create a user</h2><form id="nu" class="card"><div class="row2"><label class="f"><span>Email</span><input class="i" name="e" type="email" required></label><label class="f"><span>Name</span><input class="i" name="n"></label></div>
+      <div class="row2"><label class="f"><span>Role</span><select class="i" name="r"><option>client</option><option>analyst</option><option>admin</option></select></label>
+      <label class="f"><span>Organisation (clients)</span><select class="i" name="o"><option value="">—</option>${(orgs || []).map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select></label></div>
+      <div style="margin-top:14px"><button class="primary">Create</button></div><div class="msg" id="um"></div></form>`;
+    $("#nu").onsubmit = async (e) => { e.preventDefault(); const f = e.target;
+      const r = await fetch(`${FN}/admin-users`, { method: "POST", headers: h, body: JSON.stringify({ email: f.e.value, display_name: f.n.value, role: f.r.value, org_id: f.o.value || null }) });
+      const j = await r.json(); if (!r.ok) return show($("#um"), esc(j.error), "err");
+      show($("#um"), `Created ${esc(j.email)} as ${esc(j.role)}.<br>Temporary password (shown once): <span class="mono">${esc(j.temporary_password)}</span><br>${esc(j.note)}`); };
+  },
+  async outbox() {
+    const { data } = await sb.from("outbox").select("created_at,to_email,subject,status,detail,sent_at").order("created_at", { ascending: false }).limit(200);
+    $("#view").innerHTML = `<h2>Alert emails <span class="count">${(data || []).length}</span></h2><div class="card scroll"><table><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Detail</th></tr></thead><tbody>${(data || []).map((m) => `
+      <tr><td class="mono">${day(m.created_at)}</td><td>${esc(m.to_email)}</td><td>${esc(m.subject)}</td><td class="pill">${esc(m.status)}</td><td class="pill">${esc(m.detail || "")}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Empty.</td></tr>'}</tbody></table></div>`;
+  },
+  async audit() {
+    const [{ data }, v] = await Promise.all([sb.from("audit_log").select("id,at,actor,action,entity,entity_id,details,hash").order("id", { ascending: false }).limit(300), sb.rpc("audit_verify")]);
+    $("#view").innerHTML = `<h2>Audit log</h2><div class="card" style="margin-bottom:12px">${v.data?.intact ? `Hash chain intact across <b>${v.data.rows}</b> entries.` : `<span class="live">Chain broken at entry ${esc(v.data?.first_bad_id)}</span>`}</div>
+      <div class="card scroll"><table><thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Hash</th></tr></thead><tbody>${(data || []).map((a) => `
+      <tr><td class="mono">${a.id}</td><td class="mono">${esc(new Date(a.at).toLocaleString("en-GB", { timeZone: "Africa/Gaborone" }))}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}<div class="sub">${esc(JSON.stringify(a.details).slice(0, 140))}</div></td><td class="pill">${esc(a.entity || "")} ${esc(String(a.entity_id || "").slice(0, 12))}</td><td class="pill">${esc(a.hash.slice(0, 12))}…</td></tr>`).join("")}</tbody></table></div>`;
+  },
+  async mine() {
+    const [{ data: orgs }, { data: al }] = await Promise.all([sb.from("orgs").select("name"), sb.from("alerts").select("title,body,severity,status,created_at").order("created_at", { ascending: false }).limit(200)]);
+    $("#title").textContent = `Halt Watch · ${(orgs || []).map((o) => o.name).join(", ")}`;
+    $("#view").innerHTML = `<h2>Alerts <span class="count">${(al || []).length}</span></h2>${(al || []).map((a) => `
+      <div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center">${sev(a.severity)}<b>${esc(a.title)}</b><span class="pill" style="margin-left:auto">${day(a.created_at)}</span></div>
+      <details style="margin-top:8px"><summary class="pill" style="cursor:pointer">details and recommended actions</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--ok);margin-top:8px">${esc(a.body)}</pre></details></div>`).join("") || '<div class="card muted">No alerts. We check your domains every hour.</div>'}
+      <p class="muted" style="font-size:12px;margin-top:12px">High and critical findings appear after a Blackhalt analyst has reviewed them.</p>`;
+  },
+  async domains() {
+    const { data } = await sb.from("domains").select("domain,verified,verify_method,verification_token,last_checked");
+    $("#view").innerHTML = `<h2>Monitored domains</h2><div class="card scroll"><table><thead><tr><th>Domain</th><th>Status</th><th>To verify</th></tr></thead><tbody>${(data || []).map((d) => `
+      <tr><td class="mono">${esc(d.domain)}</td><td>${d.verified ? "monitoring" : '<span class="live">awaiting verification</span>'}</td><td class="pill" style="word-break:break-all">${d.verified ? esc(d.verify_method) : `Add a DNS TXT record on ${esc(d.domain)} with value halt-verify=${esc(d.verification_token)}`}</td></tr>`).join("")}</tbody></table></div>`;
+  },
+};
+
+$("#lf").onsubmit = async (e) => { e.preventDefault(); const f = e.target;
+  const { error } = await sb.auth.signInWithPassword({ email: f.email.value, password: f.password.value });
+  if (error) return show($("#lm"), esc(error.message), "err"); boot(); };
+$("#magic").onclick = async () => { const email = $("#lf").email.value; if (!email) return show($("#lm"), "Enter your email first.", "err");
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.href.split("#")[0] } });
+  show($("#lm"), error ? esc(error.message) : "If that account exists, a sign-in link is on its way.", error ? "err" : "ok"); };
+$("#pf").onsubmit = async (e) => { e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: e.target.p.value, data: { must_change_password: false } });
+  if (error) return show($("#pm"), esc(error.message), "err"); $("#pw").classList.add("hide"); boot(); };
+$("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$("#chpw").onclick = () => { $("#app").classList.add("hide"); $("#pw").classList.remove("hide"); };
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !ROLE) boot(); });
+boot();
+</script></body></html>

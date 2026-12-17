@@ -1,0 +1,184 @@
+# Halt Defence: real data sources. Every source here is public, passive and read-only.
+# legal_basis is recorded in the audit log on every run.
+
+[ransomware_live]
+# Aggregates victim posts from 200+ ransomware leak sites. Free API v2 = 1 request/min/endpoint, personal use.
+# For business use switch to API PRO (free key at https://my.ransomware.live) and set RANSOMWARE_LIVE_API_KEY.
+enabled = true
+legal_basis = "Public aggregation of ransomware leak-site posts; read-only; no interaction with criminals."
+home_country = "BW"
+sadc = ["BW", "ZA", "NA", "ZM", "ZW", "MZ", "AO", "LS", "SZ", "MW", "TZ", "CD", "MG", "MU", "SC", "KM"]
+
+[infostealers]
+# Hudson Rock Cavalier free OSINT tool: counts of infostealer-infected machines holding credentials for a domain.
+enabled = true
+legal_basis = "Public OSINT lookup of aggregated infostealer statistics; no credentials retrieved."
+min_interval_s = 3
+
+[ct_logs]
+# Certificate Transparency via crt.sh: inventory of .bw hosts and certificates impersonating watched brands.
+enabled = true
+legal_basis = "Public Certificate Transparency logs."
+
+[news]
+enabled = true
+legal_basis = "Public RSS feeds of security news publishers."
+feeds = [
+  { name = "The Hacker News", url = "https://feeds.feedburner.com/TheHackersNews" },
+  { name = "BleepingComputer", url = "https://www.bleepingcomputer.com/feed/" },
+  { name = "The Record", url = "https://therecord.media/feed" },
+  { name = "Krebs on Security", url = "https://krebsonsecurity.com/feed/" },
+  { name = "SecurityWeek", url = "https://www.securityweek.com/feed/" },
+  { name = "Dark Reading", url = "https://www.darkreading.com/rss.xml" },
+  { name = "CISA Advisories", url = "https://www.cisa.gov/cybersecurity-advisories/all.xml" },
+]
+
+[telegram_public]
+# Public channels read through Telegram's public web preview (https://t.me/s/<channel>): no account, no joining,
+# no messages sent. Add channel usernames that publish breach / leak announcements. Private invite-only groups
+# are out of scope unless a lawyer-approved research account is set up (see docs/ETHICS-AND-LEGAL.md).
+enabled = true
+legal_basis = "Public Telegram channel previews, read-only, no account."
+channels = []
+
+[datasets]
+# Reference datasets that make triage smarter.
+cisa_kev = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+mitre_attack = "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
+
+# ───────── watched Botswana organisations (seed; extend via the orgs table) ─────────
+# critical = critical national infrastructure → same-day bwCSIRT reporting.
+[[org]]
+name = "Bank of Botswana"
+domains = ["bankofbotswana.bw"]
+sector = "central bank"
+critical = true
+[[org]]
+name = "Botswana Unified Revenue Service (BURS)"
+domains = ["burs.org.bw"]
+sector = "government"
+critical = true
+[[org]]
+name = "Government of Botswana"
+domains = ["gov.bw"]
+sector = "government"
+critical = true
+[[org]]
+name = "BOCRA"
+domains = ["bocra.org.bw"]
+sector = "regulator"
+critical = true
+[[org]]
+name = "Mascom Wireless"
+domains = ["mascom.bw"]
+sector = "telecoms"
+critical = true
+[[org]]
+name = "Orange Botswana"
+domains = ["orange.co.bw"]
+sector = "telecoms"
+critical = true
+[[org]]
+name = "Botswana Telecommunications Corporation (BTC)"
+domains = ["btc.bw"]
+sector = "telecoms"
+critical = true
+[[org]]
+name = "Air Botswana"
+domains = ["airbotswana.co.bw"]
+sector = "aviation"
+critical = true
+[[org]]
+name = "Civil Aviation Authority of Botswana (CAAB)"
+domains = ["caab.co.bw"]
+sector = "aviation"
+critical = true
+[[org]]
+name = "Botswana Power Corporation"
+domains = ["bpc.bw"]
+sector = "energy"
+critical = true
+[[org]]
+name = "Water Utilities Corporation"
+domains = ["wuc.bw"]
+sector = "water"
+critical = true
+[[org]]
+name = "Botswana Stock Exchange"
+domains = ["bse.co.bw"]
+sector = "financial market"
+critical = true
+[[org]]
+name = "NBFIRA"
+domains = ["nbfira.org.bw"]
+sector = "regulator"
+critical = true
+[[org]]
+name = "Debswana"
+domains = ["debswana.com"]
+sector = "mining"
+critical = true
+[[org]]
+name = "First National Bank Botswana"
+domains = ["fnbbotswana.co.bw"]
+sector = "bank"
+[[org]]
+name = "Absa Botswana"
+domains = ["absa.co.bw"]
+sector = "bank"
+[[org]]
+name = "Stanbic Bank Botswana"
+domains = ["stanbicbank.co.bw"]
+sector = "bank"
+[[org]]
+name = "BancABC Botswana"
+domains = ["bancabc.co.bw"]
+sector = "bank"
+[[org]]
+name = "Bank Gaborone"
+domains = ["bankgaborone.co.bw"]
+sector = "bank"
+[[org]]
+name = "BBS Bank"
+domains = ["bbs.co.bw"]
+sector = "bank"
+[[org]]
+name = "University of Botswana"
+domains = ["ub.ac.bw"]
+sector = "education"
+[[org]]
+name = "BIUST"
+domains = ["biust.ac.bw"]
+sector = "education"
+[[org]]
+name = "Botswana Public Officers Pension Fund"
+domains = ["bpopf.co.bw"]
+sector = "pension"
+[[org]]
+name = "Botswana Housing Corporation"
+domains = ["bhc.bw"]
+sector = "parastatal"
+[[org]]
+name = "CEDA"
+domains = ["ceda.co.bw"]
+sector = "parastatal"
+[[org]]
+name = "Choppies"
+domains = ["choppies.co.bw"]
+sector = "retail"
+[[org]]
+name = "Sefalana"
+domains = ["sefalana.com"]
+sector = "retail"
+[[org]]
+name = "Botswana Meat Commission"
+domains = ["bmc.bw"]
+sector = "agriculture"
+[[org]]
+name = "Medswana"
+domains = ["medswana.co.bw"]
+sector = "healthcare"
+[[org]]
+name = "IT-IQ Botswana"
+domains = ["itiq.co.bw"]
+sector = "technology"

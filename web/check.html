@@ -1,85 +1,79 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halt Check · Has your email leaked?</title>
-<meta name="description" content="Free check for Batswana: has your email appeared in a data leak? Your email never leaves your device.">
-<link rel="icon" href="assets/blackhalt-emblem.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Space+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/halt.css">
-</head>
-<body>
-<header class="top">
-  <img src="assets/blackhalt-emblem.svg" alt="">
-  <div class="brand">HALT <span>CHECK</span></div>
-  <nav><a href="check.html" class="on">Check</a><a href="index.html">For organisations</a></nav>
-</header>
-<div class="banner">DEMO · SYNTHETIC LEAK INDEX · TRY <span id="try" class="mono"></span></div>
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
+<title>Halt Check · Has my email or password leaked?</title></head><body>
 <section class="hero">
-  <img src="assets/blackhalt-emblem.svg" alt="Blackhalt">
-  <h1>Has your email leaked?</h1>
-  <p>Free for every Motswana. Check whether your email shows up in a known data leak. Your email never leaves your phone: only the first 5 characters of a scrambled code are sent.</p>
-  <form class="check" id="f">
-    <input id="email" type="email" required placeholder="you@example.co.bw" autocomplete="email" inputmode="email">
-    <button class="primary" type="submit">Check</button>
-  </form>
-  <div class="result" id="result"></div>
+  <img src="assets/blackhalt-emblem-signal.svg" alt="">
+  <h1>Halt Check</h1>
+  <p>Free and private. Your email, password and domain are hashed in your browser. Only the first 5 characters of a hash ever leave this page; nothing you type is stored.</p>
+  <div class="tabs" style="justify-content:center">
+    <button data-t="email" class="on">Email</button><button data-t="password">Password</button><button data-t="domain">Organisation domain</button>
+  </div>
+  <form class="check" id="f"><input id="q" type="email" placeholder="you@example.co.bw" autocomplete="off" required><button class="primary">Check</button></form>
 </section>
-
+<div class="result" id="out"></div>
 <section class="how">
-  <div class="card"><div class="label">01 · Scramble</div><p>Your browser turns your email into a SHA-1 code. The email itself is never sent.</p></div>
-  <div class="card"><div class="label">02 · Ask by prefix</div><p>Only the first 5 characters go to Halt. Thousands of emails share them, so we can't tell which is yours.</p></div>
-  <div class="card"><div class="label">03 · Match on device</div><p>We send back every match for that prefix and your phone compares the rest. We never show passwords.</p></div>
+  <div class="card"><div class="label">1 · Hash locally</div><p>Your browser computes a SHA-1 hash. The address or password never leaves your device.</p></div>
+  <div class="card"><div class="label">2 · Send 5 characters</div><p>Only a 5-character prefix is sent. Thousands of different values share each prefix (k-anonymity).</p></div>
+  <div class="card"><div class="label">3 · Match on your device</div><p>We return every suffix in that bucket, padded with decoys. Your browser checks for a match.</p></div>
 </section>
-<footer style="text-align:center">HALT DEFENCE · A BLACKHALT PRODUCT · WE NEVER STORE THE EMAILS YOU CHECK</footer>
-
 <script>
-// Range endpoint: static demo files now; production uses the Supabase edge function /halt-check/range/{prefix}.
-const RANGE_URL = (p) => `data/range/${p}.txt`;
-
-async function sha1Hex(s) {
-  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-}
-
-function show(hit, html, trace) {
-  const r = document.getElementById("result");
-  r.className = "result" + (hit ? " hit" : "");
-  r.style.display = "block";
-  r.innerHTML = html + `<div class="trace">Sent to server: ${trace}</div>`;
-}
-
-document.getElementById("f").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const h = await sha1Hex(email);
-  const prefix = h.slice(0, 5), suffix = h.slice(5);
-  let lines = [];
-  try {
-    const res = await fetch(RANGE_URL(prefix));
-    if (res.ok) lines = (await res.text()).trim().split("\n");
-  } catch (_) {}
-  const match = lines.map((l) => l.split(":")).find(([s]) => s === suffix);
-  if (match) {
-    const n = Number(match[1]);
-    show(true, `<h3>Found in ${n} leak${n > 1 ? "s" : ""}.</h3>
-      <p>Your email appeared in data that leaked online. Do this today:</p>
-      <ul><li>Change the password for this email, and anywhere you reused it.</li>
-      <li>Turn on two-step verification (an app or SMS code).</li>
-      <li>Watch for fake bank, Orange Money, MyZaka or Smega messages asking for PINs. Your bank never asks for your PIN.</li></ul>`,
-      `${prefix} (5 of 40 characters)`);
-  } else {
-    show(false, `<h3>Not found in our index.</h3><p>Good news: this email isn't in the leaks Halt knows about. Keep using a unique password and two-step verification.</p>`,
-      `${prefix} (5 of 40 characters)`);
-  }
+header("check.html");
+let mode = "email";
+const ph = { email: "you@example.co.bw", password: "a password you use", domain: "yourcompany.co.bw" };
+$$(".tabs button").forEach((b) => b.onclick = () => {
+  $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); mode = b.dataset.t;
+  const q = $("#q"); q.value = ""; q.placeholder = ph[mode]; q.type = mode === "password" ? "password" : mode === "email" ? "email" : "text";
+  $("#out").style.display = "none";
 });
-
-fetch("data/check-demo-emails.json").then((r) => r.json()).then((e) => {
-  document.getElementById("try").textContent = e[0];
-}).catch(() => {});
-</script>
-</body>
-</html>
+function result(hit, title, html) { const o = $("#out"); o.className = "result" + (hit ? " hit" : ""); o.style.display = "block"; o.innerHTML = `<h3>${title}</h3>${html}`; }
+async function domainSummary(d) {
+  const r = await fetch(`${FN}/halt-check/domain/${encodeURIComponent(d)}`, { headers: { apikey: C.key } });
+  if (r.status === 429) throw new Error("Too many checks from your network. Try again in an hour.");
+  return r.json();
+}
+function domainHtml(s) {
+  const bits = [];
+  if (s.leak_site_listings?.length) bits.push(`<li><b>Listed on a ransomware leak site</b> ${s.leak_site_listings.length} time(s), most recently ${day(s.leak_site_listings[0].listed)} by ${esc(s.leak_site_listings[0].group)}. The group's claims are unverified.</li>`);
+  if (s.infostealer && (s.infostealer.employees || s.infostealer.users)) bits.push(`<li><b>Infostealer malware:</b> ${s.infostealer.employees} employee and ${s.infostealer.users} user devices held saved logins for this domain (public counts, ${day(s.infostealer.as_of)}).</li>`);
+  if (s.lookalike_certs) bits.push(`<li>${s.lookalike_certs} look-alike certificate(s) seen in Certificate Transparency logs.</li>`);
+  if (s.phishing_urls) bits.push(`<li>${s.phishing_urls} entry(ies) on public phishing blocklists.</li>`);
+  return bits;
+}
+$("#f").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = $("#q").value.trim();
+  try {
+    if (mode === "password") {
+      const h = await sha("SHA-1", v); const r = await fetch(`https://api.pwnedpasswords.com/range/${h.slice(0, 5)}`, { headers: { "Add-Padding": "true" } });
+      const line = (await r.text()).split("\n").find((l) => l.startsWith(h.slice(5)));
+      const n = line ? parseInt(line.split(":")[1]) : 0;
+      $("#q").value = "";
+      return n ? result(true, "This password has leaked", `<p>It appears <b>${n.toLocaleString()}</b> times in known breach data (Have I Been Pwned, Pwned Passwords). Stop using it everywhere and turn on two-step verification.</p>`)
+               : result(false, "Not found in known breaches", `<p>This password is not in the Pwned Passwords corpus. That doesn't make it strong: use a long, unique passphrase per site.</p>`);
+    }
+    if (mode === "domain") {
+      const s = await domainSummary(v.toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""));
+      if (s.error) return result(false, "Check the domain", `<p>${esc(s.error)}</p>`);
+      const bits = domainHtml(s);
+      return bits.length ? result(true, `Exposure found for ${esc(s.domain)}`, `<ul>${bits.join("")}</ul><p style="margin-top:12px">Security teams: <a href="console.html">Halt Watch</a> monitors your domains continuously.</p>`)
+                         : result(false, `Nothing public found for ${esc(s.domain)}`, `<p>No leak-site listings, infostealer counts, look-alike certificates or blocklist entries in our current data.</p>`);
+    }
+    const email = v.toLowerCase(); const h = await sha("SHA-1", email);
+    const r = await fetch(`${FN}/halt-check/range/${h.slice(0, 5)}`, { headers: { apikey: C.key } });
+    if (r.status === 429) throw new Error("Too many checks from your network. Try again in an hour.");
+    const hit = (await r.text()).split("\n").find((l) => l.startsWith(h.slice(5)) && !l.endsWith(":0"));
+    const s = await domainSummary(email.split("@")[1]);
+    const bits = s.error ? [] : domainHtml(s);
+    const trace = `<div class="trace">Sent: prefix ${h.slice(0, 5)} and the domain ${esc(email.split("@")[1])}. Not sent: your address or full hash.</div>`;
+    const xon = `<p style="margin-top:12px;font-size:13px">Want a wider search? <a href="#" id="xon">Check with XposedOrNot</a>. This sends your full address directly from your browser to XposedOrNot (not to us).</p>`;
+    if (hit) result(true, "Your address is in the Halt index", `<p>It appears in breach data Halt Defence has indexed for Botswana organisations. Change that password, and anywhere you reused it.</p>${bits.length ? `<p style="margin-top:10px">Your email provider's domain:</p><ul>${bits.join("")}</ul>` : ""}${trace}`);
+    else result(bits.length > 0, bits.length ? "Your address isn't indexed, but your domain has exposure" : "No match in the Halt index",
+      `${bits.length ? `<ul>${bits.join("")}</ul>` : `<p>Your address isn't in breach data we've indexed.</p>`}${xon}${trace}`);
+    const x = $("#xon"); if (x) x.onclick = async (ev) => { ev.preventDefault();
+      if (!confirm("Send your full email address to XposedOrNot (a third-party service)?")) return;
+      const j = await (await fetch(`https://api.xposedornot.com/v1/check-email/${encodeURIComponent(email)}`)).json().catch(() => ({}));
+      const names = (j.breaches || [])[0] || [];
+      x.parentElement.innerHTML = names.length ? `<b style="color:var(--signal)">XposedOrNot lists this address in ${names.length} breach(es):</b> ${names.map(esc).join(", ")}` : "XposedOrNot found no breach for this address.";
+    };
+  } catch (err) { result(false, "Something went wrong", `<p>${esc(err.message)}</p>`); }
+};
+</script></body></html>
