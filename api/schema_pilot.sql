@@ -185,7 +185,7 @@ begin
       values (a.id, o.id, o.contact_email, '[Halt Watch] ' || upper(a.severity::text) || ': ' || a.title, a.body);
     end if;
   end if;
-  perform audit('alert_' || p_decision || 'd', 'alert', p_alert::text,
+  perform audit(case when p_decision = 'approve' then 'alert_approved' else 'alert_dismissed' end, 'alert', p_alert::text,
                 jsonb_build_object('severity', a.severity, 'note', p_note, 'critical_infra', a.critical_infra));
 end $$;
 
@@ -210,7 +210,7 @@ begin
          raw = raw || jsonb_build_object('review', jsonb_build_object('by', auth.email(), 'at', now(), 'note', p_note)),
          updated_at = now()
    where id = p_incident;
-  perform audit('incident_' || p_decision || 'd', 'incident', p_incident::text,
+  perform audit(case when p_decision = 'approve' then 'incident_approved' else 'incident_dismissed' end, 'incident', p_incident::text,
                 jsonb_build_object('victim', i.victim, 'group', i.group_name, 'severity', i.severity, 'note', p_note));
 end $$;
 
