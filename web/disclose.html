@@ -1,35 +1,57 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
 <title>Halt Disclose · Report a vulnerability</title></head><body>
-<div class="narrow doc">
-  <div class="label">Halt Disclose · responsible disclosure desk</div>
-  <h1>Report a vulnerability</h1>
-  <p>Found a security weakness in a Botswana organisation? Report it here. We validate it, notify the organisation, and route critical-infrastructure issues to bwCSIRT the same day. Read the <a href="safe-harbour.html">safe-harbour policy</a> first.</p>
-  <div class="ci-box"><b>No ransom, ever.</b> We never pay for, negotiate over, or broker undisclosed findings. Bounties are paid only by participating organisations, under their published terms. Reports demanding payment are refused and may be referred to the Botswana Police Service.</div>
+<main>
+<div class="pagehead">
+  <div>
+    <div class="crumb"><span>Halt Disclose</span><i>/</i><span>Responsible disclosure desk</span></div>
+    <h1>Report a vulnerability</h1>
+  </div>
+  <div class="meta"><span>Acknowledgement</span><b>2 business days</b><span>Critical infra</span><b>Same-day referral</b><span>Policy</span><b><a href="safe-harbour.html">Safe harbour</a></b></div>
+</div>
+<div class="dis-grid">
+  <aside class="dis-aside">
+    <p class="lede" style="margin-top:0">Found a security weakness in a Botswana organisation? Report it here. We validate it, notify the organisation, and route critical-infrastructure issues to bwCSIRT the same day. Read the <a href="safe-harbour.html">safe-harbour policy</a> first.</p>
+    <div class="ci-box"><b>No ransom, ever.</b> We never pay for, negotiate over, or broker undisclosed findings. Bounties are paid only by participating organisations, under their published terms. Reports demanding payment are refused and may be referred to the Botswana Police Service.</div>
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-h"><b>Check a report's status</b><span>Ref + code</span></div>
+      <div class="panel-b">
+        <form id="s"><input class="i" name="ref" placeholder="HD-2026-0001" required><input class="i" name="code" placeholder="tracking code" required>
+          <div><button style="width:100%">Check status</button></div></form>
+        <div class="msg" id="sm"></div>
+      </div>
+    </div>
+  </aside>
+  <section class="panel">
+    <div class="panel-h"><b>Disclosure report</b><span>Fields marked * are required</span></div>
+    <div class="panel-b" style="padding:6px 20px 22px">
   <form id="d">
+    <fieldset><legend><i>01</i>Reporter</legend>
     <div class="row2">
       <label class="f"><span>Alias (optional)</span><input class="i" name="alias" maxlength="80"></label>
       <label class="f"><span>Contact for follow-up (optional)</span><input class="i" name="contact" maxlength="200" placeholder="email or Signal"></label>
-    </div>
+    </div></fieldset>
+    <fieldset><legend><i>02</i>Target</legend>
     <div class="row2">
       <label class="f"><span>Organisation affected *</span><input class="i" name="target_org" required maxlength="200"></label>
       <label class="f"><span>Asset (URL, app, system) *</span><input class="i" name="target_asset" required maxlength="300"></label>
     </div>
     <label class="f"><span>Vulnerability type *</span><select class="i" name="vuln_type" required>
-      <option value="">Choose…</option><option>Exposed data / misconfigured storage</option><option>Authentication or access control</option><option>Injection (SQL, command, etc.)</option><option>Cross-site scripting</option><option>Exposed credentials or secrets</option><option>Remote code execution</option><option>Other</option></select></label>
+      <option value="">Choose…</option><option>Exposed data / misconfigured storage</option><option>Authentication or access control</option><option>Injection (SQL, command, etc.)</option><option>Cross-site scripting</option><option>Exposed credentials or secrets</option><option>Remote code execution</option><option>Other</option></select></label></fieldset>
+    <fieldset><legend><i>03</i>Finding</legend>
     <label class="f"><span>Summary * (what is wrong, why it matters)</span><textarea class="i" name="summary" required minlength="30" maxlength="4000"></textarea></label>
     <label class="f"><span>Steps to reproduce</span><textarea class="i" name="steps" maxlength="8000"></textarea></label>
-    <label class="f"><span>Impact</span><textarea class="i" name="impact" maxlength="3000"></textarea></label>
-    <label class="f" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="personal_data_seen" style="margin-top:4px"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--bone)">I saw personal data while testing (do NOT include it here)</span></label>
+    <label class="f"><span>Impact</span><textarea class="i" name="impact" maxlength="3000"></textarea></label></fieldset>
+    <fieldset><legend><i>04</i>Declaration</legend>
+    <label class="chk"><input type="checkbox" name="personal_data_seen"><span>I saw personal data while testing (do NOT include it here)</span></label>
     <input name="website" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="f" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="accept_policy" required style="margin-top:4px"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--bone)">I have read and accept the safe-harbour policy. I am not demanding payment, and I have not kept, shared or published any data.</span></label>
-    <div style="margin-top:18px"><button class="primary">Submit report</button></div>
-    <div class="msg" id="dm"></div>
+    <label class="chk"><input type="checkbox" name="accept_policy" required><span>I have read and accept the safe-harbour policy. I am not demanding payment, and I have not kept, shared or published any data.</span></label>
+    <div style="margin-top:20px"><button class="primary">Submit report</button></div>
+    <div class="msg" id="dm"></div></fieldset>
   </form>
-  <h3 style="margin-top:44px">Check a report's status</h3>
-  <form id="s" class="row2"><input class="i" name="ref" placeholder="HD-2026-0001" required><input class="i" name="code" placeholder="tracking code" required>
-    <div><button>Check status</button></div></form>
-  <div class="msg" id="sm"></div>
+    </div>
+  </section>
 </div>
+</main>
 <script>
 header("disclose.html");
 $("#d").onsubmit = async (e) => {

@@ -1,20 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script><title>Halt Defence · Botswana threat board</title></head><body>
 <main>
-  <div class="label">Live · updated hourly from public leak-site trackers and security news</div>
-  <h1 style="font-size:44px;font-weight:900;letter-spacing:-.02em;margin:10px 0 6px">Botswana threat board</h1>
-  <p class="muted" style="max-width:780px;line-height:1.6">"Listed" means a leak site lists the organisation (evidenced by public trackers). It does not mean the organisation was breached; the criminal group's claims are unverified unless the organisation confirms them.</p>
-  <div class="grid kpis" style="margin-top:22px">
-    <div class="card kpi alert"><div class="label">Botswana listings</div><div class="v" id="k-bw">…</div><div class="s">all time, on public trackers</div></div>
-    <div class="card kpi"><div class="label">Critical infrastructure</div><div class="v" id="k-ci">…</div><div class="s">listings tagged</div></div>
-    <div class="card kpi"><div class="label">SADC listings, 90 days</div><div class="v" id="k-sadc">…</div><div class="s">region</div></div>
-    <div class="card kpi"><div class="label">Last pipeline run</div><div class="v" id="k-run" style="font-size:22px">…</div><div class="s" id="k-run-s"></div></div>
+  <div class="pagehead">
+    <div>
+      <div class="crumb"><span>Threat board</span><i>/</i><span>Botswana</span><i>/</i><span><span class="dot"></span>Live · updated hourly from public leak-site trackers and security news</span></div>
+      <h1>Botswana threat board</h1>
+    </div>
+    <div class="meta"><span>Scope</span><b>BW · SADC</b><span>Sources</span><b>Public trackers</b><span>Handling</span><b>TLP:CLEAR</b></div>
   </div>
-  <h2>Botswana leak-site listings <span class="count" id="c-bw"></span></h2>
-  <div class="card scroll"><table><thead><tr><th>Listed</th><th>Organisation</th><th>Group</th><th>Sector</th><th>Sources</th><th>Severity</th></tr></thead><tbody id="t-bw"></tbody></table></div>
-  <div class="grid split" style="margin-top:8px">
-    <div><h2>Security news, relevance-ranked</h2><div class="card" id="news"></div></div>
-    <div><h2>Most active groups</h2><div class="card scroll"><table><thead><tr><th>Group</th><th>Victims</th><th>SADC</th><th>BW</th></tr></thead><tbody id="actors"></tbody></table></div>
-    <h2>Phishing blocklists (.bw / watched brands)</h2><div class="card" id="phish"></div></div>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="label">Botswana listings</div><div class="v" id="k-bw">…</div><div class="s">all time, on public trackers</div></div>
+    <div class="card kpi alert"><div class="label">Critical infrastructure</div><div class="v" id="k-ci">…</div><div class="s">listings tagged</div></div>
+    <div class="card kpi"><div class="label">SADC listings, 90 days</div><div class="v" id="k-sadc">…</div><div class="s">region</div></div>
+    <div class="card kpi"><div class="label">Last pipeline run</div><div class="v" id="k-run" style="font-size:20px;letter-spacing:-.01em;line-height:1.2">…</div><div class="s" id="k-run-s"></div></div>
+  </div>
+  <div class="explain"><span class="label">Listed</span><span>"Listed" means a leak site lists the organisation (evidenced by public trackers). It does not mean the organisation was breached; the criminal group's claims are unverified unless the organisation confirms them.</span></div>
+  <h2>Botswana leak-site listings <span class="count" id="c-bw"></span><span class="src">Source: public trackers</span></h2>
+  <div class="card scroll"><table class="board-tbl"><thead><tr><th>Listed</th><th>Organisation</th><th>Group</th><th>Sector</th><th>Sources</th><th>Severity</th></tr></thead><tbody id="t-bw"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div>
+  <div class="board-grid">
+    <div><h2>Security news, relevance-ranked</h2><div class="card scroll feed" id="news"><div class="empty">Loading…</div></div></div>
+    <div><h2>Most active groups</h2><div class="card scroll"><table><thead><tr><th>Group</th><th style="text-align:right">Victims</th><th style="text-align:right">SADC</th><th style="text-align:right">BW</th></tr></thead><tbody id="actors"></tbody></table></div>
+    <h2>Phishing blocklists (.bw / watched brands)</h2><div class="card scroll feed" id="phish"></div></div>
   </div>
 </main>
 <script>
@@ -34,10 +39,12 @@ header("index.html");
   $("#k-sadc").textContent = sadc.count ?? "—";
   const r = (runs.data || [])[0];
   if (r) { $("#k-run").textContent = new Date(r.finished_at || r.started_at).toLocaleString("en-GB", { timeZone: "Africa/Gaborone", dateStyle: "medium", timeStyle: "short" }); $("#k-run-s").textContent = "Gaborone time · " + (r.stats?.mode || ""); }
-  $("#t-bw").innerHTML = rows.map((i) => `<tr><td class="mono">${day(i.discovered_at || i.claimed_at)}</td><td>${esc(i.victim)}<div class="sub">${esc(i.domain || "")}</div>${i.critical_infra ? ' <span class="tag ci">critical infrastructure</span>' : ""}</td><td>${esc(i.group_name)}</td><td class="muted">${esc(i.sector || "not stated")}</td><td class="pill">${esc((i.raw?.sources || []).join(", "))}</td><td>${sev(i.severity)}</td></tr>`).join("");
+  const reTag = (raw) => { const n = raw?.note || (raw?.relisting_of ? "Re-listing" : ""); return n ? `<span class="tag re" title="${esc(n)}">${esc(n.length > 48 ? n.slice(0, 47) + "…" : n)}</span>` : ""; };
+  $("#t-bw").innerHTML = rows.map((i) => { const tags = (i.critical_infra ? '<span class="tag ci">critical infrastructure</span>' : "") + reTag(i.raw);
+    return `<tr><td class="mono">${day(i.discovered_at || i.claimed_at)}</td><td>${esc(i.victim)}<div class="sub">${esc(i.domain || "")}</div>${tags ? `<div class="tags">${tags}</div>` : ""}</td><td>${esc(i.group_name)}</td><td class="muted">${esc(i.sector || "not stated")}</td><td class="pill">${esc((i.raw?.sources || []).join(", "))}</td><td>${sev(i.severity)}</td></tr>`; }).join("") || '<tr><td colspan="6" class="muted">No listings.</td></tr>';
   const top = (news.data || []).sort((a, b) => (b.relevance || 0) - (a.relevance || 0)).slice(0, 10);
-  $("#news").innerHTML = top.map((n) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="sub pill">${esc(n.source)} · ${day(n.published)}</div></div>`).join("") || '<span class="muted">No items yet.</span>';
-  $("#actors").innerHTML = (actors.data || []).map((a) => `<tr><td>${esc(a.name)}</td><td class="mono">${a.victims_total}</td><td class="mono">${a.victims_sadc}</td><td class="mono">${a.victims_bw}</td></tr>`).join("");
-  $("#phish").innerHTML = (phish.data || []).map((p) => `<div class="mono" style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--line);word-break:break-all">${esc(p.url.replace(/^https?:\/\//, "").replace(/\./g, "[.]"))}<span class="muted"> · ${esc(p.feed)}</span></div>`).join("") + '<p class="muted" style="font-size:12px;margin-top:8px">Defanged. Most .bw entries are legitimate sites compromised to host phishing, not perpetrators.</p>';
+  $("#news").innerHTML = top.map((n) => `<a class="it" href="${esc(n.url)}" target="_blank" rel="noopener"><div class="t">${esc(n.title)}</div><div class="sub">${esc(n.source)} · ${day(n.published)}</div></a>`).join("") || '<div class="empty">No items yet.</div>';
+  $("#actors").innerHTML = (actors.data || []).map((a) => `<tr><td>${esc(a.name)}</td><td class="mono" style="text-align:right">${a.victims_total}</td><td class="mono" style="text-align:right">${a.victims_sadc}</td><td class="mono" style="text-align:right">${a.victims_bw}</td></tr>`).join("");
+  $("#phish").innerHTML = (phish.data || []).map((p) => `<div class="ioc">${esc(p.url.replace(/^https?:\/\//, "").replace(/\./g, "[.]"))}<span>${esc(p.feed)}</span></div>`).join("") + '<p class="fn">Defanged. Most .bw entries are legitimate sites compromised to host phishing, not perpetrators.</p>';
 })();
 </script></body></html>

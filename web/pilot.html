@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
+<title>Halt Watch · Request a pilot</title>
+<style>
+.doc ol.steps{margin-left:0}
+.steps{list-style:none;margin:14px 0 0;counter-reset:s;border-top:1px solid var(--line)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:54px 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);margin:0}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:11px;color:var(--steel);letter-spacing:.1em;padding-top:3px;grid-row:span 2}
+.steps b{font-size:14px;font-weight:600;color:var(--bone)}
+.steps span{color:var(--bone-2);font-size:13.5px;line-height:1.6}
+.steps code{font-family:var(--mono);font-size:12px;background:var(--obsidian);border:1px solid var(--line);padding:2px 6px;border-radius:2px;color:var(--bone);white-space:nowrap}
+label.f span.hint{font-family:var(--sans);font-size:12px;color:var(--steel);text-transform:none;letter-spacing:0;margin-top:6px;display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
+.chk span{font-size:13.5px;color:var(--bone);line-height:1.5}
+pre.copy{white-space:pre-wrap;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--ok);background:var(--obsidian);border:1px solid var(--line);padding:14px;border-radius:3px;margin-top:12px;word-break:break-word}
+@media (max-width:900px){.doc ol.steps li{grid-template-columns:36px 1fr}.steps code{white-space:normal;word-break:break-all}}
+</style></head><body>
+<div class="narrow doc">
+  <div class="label">Halt Watch · pilot programme</div>
+  <h1>Request a pilot</h1>
+  <p>Halt Watch monitors your organisation's domains for leaked credentials, infostealer infections, access-for-sale posts and look-alike phishing domains. Pilot places are limited and scoped one organisation at a time. Pricing is on request during the pilot; see <a href="pricing.html">plans</a>.</p>
+
+  <h3>How onboarding works</h3>
+  <ol class="steps">
+    <li><b>Request</b><span>Send the form below. We confirm we have it and check that we can serve your sector.</span></li>
+    <li><b>Scoping call</b><span>A Blackhalt lead walks your security team through what we watch, what we never do, and who should receive alerts.</span></li>
+    <li><b>Contract and domain verification</b><span>We agree a pilot agreement and data-processing terms. You then prove each domain: add a DNS TXT record <code>halt-verify=&lt;your token&gt;</code> on the domain (or on its <code>_halt-verify</code> subdomain). Where DNS is not possible, a signed letter of authority is accepted. We monitor nothing until a domain is verified.</span></li>
+    <li><b>First scan</b><span>Our pipeline runs the first watch across public leak-site trackers, infostealer counts, certificate logs and phishing blocklists for your verified domains.</span></li>
+    <li><b>Analyst review</b><span>A Blackhalt analyst reviews every high and critical finding before it reaches you, and removes noise and duplicates.</span></li>
+    <li><b>Alerts</b><span>Reviewed alerts go to your nominated contacts by email and appear in your Halt Watch console. Critical-infrastructure findings are also reported to bwCSIRT the same day, as agreed in your contract.</span></li>
+  </ol>
+
+  <h3 style="margin-top:40px">Your details</h3>
+  <p class="muted" style="font-size:14px;margin-top:4px">Work details only. Do not include passwords, leaked data or personal data about anyone else.</p>
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><b>Pilot request</b><span>Fields marked * are required</span></div><div class="panel-b" style="padding:4px 20px 22px">
+  <form id="pf" novalidate>
+    <label class="f"><span>Organisation name *</span><input class="i" name="org_name" required maxlength="200" autocomplete="organization"></label>
+    <label class="f"><span>Sector *</span><select class="i" name="sector" required>
+      <option value="">Choose…</option><option>Banking and finance</option><option>Insurance</option><option>Telecoms</option><option>Energy and utilities</option><option>Aviation and transport</option><option>Health</option><option>Mining</option><option>Retail</option><option>Education</option><option>Public sector</option><option>Non-profit</option><option>Other</option></select></label>
+    <label class="f"><span>Domains to monitor *</span><textarea class="i" name="domains" required maxlength="1000" placeholder="yourcompany.co.bw&#10;yourbrand.com" style="min-height:90px"></textarea><span class="hint">One per line. Only domains your organisation owns or is authorised to have monitored.</span></label>
+    <div class="row2">
+      <label class="f"><span>Contact name *</span><input class="i" name="contact_name" required maxlength="120" autocomplete="name"></label>
+      <label class="f"><span>Role *</span><input class="i" name="contact_role" required maxlength="120" placeholder="e.g. Head of IT Security" autocomplete="organization-title"></label>
+    </div>
+    <label class="f"><span>Work email *</span><input class="i" name="contact_email" type="email" required maxlength="200" autocomplete="email"></label>
+    <input name="website" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="chk"><input type="checkbox" name="authorised" required style="margin-top:4px"><span>I am authorised to request monitoring for these domains on behalf of my organisation.</span></label>
+    <div style="margin-top:18px"><button class="primary" id="go">Request a pilot</button></div>
+    <div class="msg" id="pm"></div>
+  </form></div></div>
+  <div class="muted" style="margin-top:28px;font-size:12.5px">Read our <a href="privacy.html">privacy notice</a>.</div>
+</div>
+<script>
+header("pilot.html");
+const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i, DOMAIN = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+function details(b) {
+  return [`Halt Watch pilot request`, ``, `Organisation: ${b.org_name}`, `Sector: ${b.sector}`, `Domains: ${b.domains.join(", ")}`,
+    `Contact: ${b.contact_name}`, `Role: ${b.contact_role}`, `Email: ${b.contact_email}`, `Authorised to request monitoring: yes`].join("\n");
+}
+$("#pf").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), m = $("#pm");
+  const b = {
+    org_name: String(f.get("org_name") || "").trim(), sector: f.get("sector") || "",
+    domains: String(f.get("domains") || "").split(/[\s,;]+/).map((d) => d.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "")).filter(Boolean),
+    contact_name: String(f.get("contact_name") || "").trim(), contact_role: String(f.get("contact_role") || "").trim(),
+    contact_email: String(f.get("contact_email") || "").trim().toLowerCase(),
+  };
+  if (f.get("website")) return; // honeypot
+  const bad = [];
+  if (!b.org_name) bad.push("organisation name");
+  if (!b.sector) bad.push("sector");
+  if (!b.domains.length || b.domains.some((d) => !DOMAIN.test(d))) bad.push("domains (one valid domain per line)");
+  if (!b.contact_name) bad.push("contact name");
+  if (!b.contact_role) bad.push("role");
+  if (!EMAIL.test(b.contact_email)) bad.push("a valid work email");
+  if (f.get("authorised") !== "on") bad.push("confirmation that you are authorised");
+  if (bad.length) return show(m, `Please check: ${esc(bad.join(", "))}.`, "err");
+  $("#go").disabled = true;
+  // Stored through a Supabase RPC (security definer, rate-limited, audited) when the backend has it.
+  // No email is sent from this page.
+  const { data, error } = await sb.rpc("pilot_request", {
+    p_org_name: b.org_name, p_sector: b.sector, p_domains: b.domains, p_contact_name: b.contact_name,
+    p_contact_role: b.contact_role, p_contact_email: b.contact_email,
+  });
+  $("#go").disabled = false;
+  if (!error) {
+    e.target.reset();
+    return show(m, `<b>Received.</b>${data?.ref ? ` Reference <span class="mono">${esc(data.ref)}</span>.` : ""} A Blackhalt lead will contact ${esc(b.contact_email)} to arrange the scoping call. Nothing is monitored until your contract is signed and your domains are verified.`);
+  }
+  const txt = details(b);
+  show(m, `<b>Online requests are not open yet.</b> Your details were not stored and nothing was emailed. Copy them below and pass them to your Blackhalt contact.
+    <pre class="copy" id="cp">${esc(txt)}</pre><div style="margin-top:12px"><button type="button" id="cpb">Copy these details</button> <span class="pill" id="cps"></span></div>`);
+  $("#cpb").onclick = async () => {
+    try { await navigator.clipboard.writeText(txt); $("#cps").textContent = "Copied."; }
+    catch { const r = document.createRange(); r.selectNodeContents($("#cp")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#cps").textContent = "Selected. Press copy."; }
+  };
+};
+</script></body></html>

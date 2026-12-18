@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
+<title>Halt Defence · Plans</title>
+<style>
+.plans{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:2px;margin-top:4px;align-items:stretch}
+.plan{display:flex;flex-direction:column;padding:24px 22px;border:0;border-radius:0}
+.plan.feat{background:#111110;box-shadow:inset 0 2px 0 var(--bone)}
+.plan h3{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:12px 0 6px}
+.plan .for{color:var(--bone-2);font-size:13.5px;line-height:1.55;min-height:42px}
+.plan .price{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:12px 0;margin:18px 0 4px}
+.plan ul{list-style:none;margin:6px 0 22px;flex:1}
+.plan li{font-size:13px;line-height:1.5;color:var(--bone-2);padding:8px 0 8px 18px;position:relative;border-bottom:1px solid var(--line)}
+.plan li:last-child{border-bottom:0}
+.plan li::before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border:1px solid var(--steel-t)}
+.plan a.btn{width:100%;height:40px}
+.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols3 .card p{color:var(--bone-2);font-size:13.5px;line-height:1.55;margin-top:8px}
+.rules{list-style:none}
+.rules li{color:var(--bone-2);font-size:13.5px;line-height:1.6;padding:7px 0 7px 18px;position:relative;border-bottom:1px solid var(--line)}
+.rules li:last-child{border-bottom:0}
+.rules li::before{content:"";position:absolute;left:0;top:15px;width:6px;height:1px;background:var(--steel-t)}
+.cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:36px;padding:24px 22px;border-left:2px solid var(--bone)}
+.cta h3{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.cta p{color:var(--bone-2);font-size:13.5px;margin-top:6px;line-height:1.5}
+.cta a.btn{margin-left:auto;min-width:200px;height:40px}
+@media (max-width:900px){.plans,.cols3{grid-template-columns:minmax(0,1fr)}.plan .for{min-height:0}.cta a.btn{margin-left:0;width:100%}}
+</style></head><body>
+<main>
+  <div class="pagehead">
+    <div>
+      <div class="crumb"><span>Halt Defence</span><i>/</i><span>Plans</span></div>
+      <h1>Plans for every exposure</h1>
+      <p class="lede">Halt Check is free for every Motswana. Organisations join Halt Watch, and enterprise and critical-infrastructure clients add Halt Intel and Halt Disclose. During the pilot, every organisation plan is scoped with you and priced on request.</p>
+    </div>
+    <div class="meta"><span>Public</span><b>Free</b><span>Organisations</span><b>On request</b><span>Status</span><b>Pilot</b></div>
+  </div>
+  <div class="grid plans">
+    <div class="card plan">
+      <div class="label">For everyone</div>
+      <h3>Halt Check</h3>
+      <p class="for">Check whether your email, password or organisation domain has shown up in a leak.</p>
+      <div class="price">Free</div>
+      <ul>
+        <li>Email and password checks hashed in your browser (k-anonymity: only a 5-character hash prefix leaves the page)</li>
+        <li>Organisation domain summary: leak-site listings, infostealer counts, look-alike certificates, phishing blocklists</li>
+        <li>Nothing you type is stored; passwords are never shown</li>
+        <li>No account needed</li>
+      </ul>
+      <a class="btn" href="check.html">Open Halt Check</a>
+    </div>
+
+    <div class="card plan feat">
+      <div class="label">For organisations</div>
+      <h3>Halt Watch</h3>
+      <p class="for">Continuous monitoring of your verified domains, with analyst-reviewed alerts.</p>
+      <div class="price">Pricing on request during pilot</div>
+      <ul>
+        <li>Monitoring of verified domains (DNS TXT or signed authority)</li>
+        <li>Leaked credentials, infostealer infections, session cookies and access-for-sale signals tied to your domains</li>
+        <li>Look-alike domain and certificate detection, phishing blocklist matches</li>
+        <li>A Blackhalt analyst reviews every high and critical alert before it reaches you</li>
+        <li>Alerts by email to your nominated contacts, plus the Halt Watch console</li>
+        <li>Tamper-evident audit log of every action on your account</li>
+      </ul>
+      <a class="btn primary" href="pilot.html">Request a pilot</a>
+    </div>
+
+    <div class="card plan">
+      <div class="label">Enterprise and critical infrastructure</div>
+      <h3>Halt Intel + Disclose</h3>
+      <p class="for">Everything in Halt Watch, plus threat intelligence and a responsible-disclosure desk.</p>
+      <div class="price">Pricing on request during pilot</div>
+      <ul>
+        <li>Everything in Halt Watch</li>
+        <li>Threat intelligence on Botswana-relevant leak sites, public Telegram channels and forums, in English and Setswana</li>
+        <li>Same-day bwCSIRT reporting for critical-infrastructure findings, with your consent agreed in contract</li>
+        <li>Halt Disclose: a responsible-disclosure desk with safe harbour for researchers; you set and pay any bounties</li>
+        <li>Analyst briefings and incident context for your security team</li>
+        <li>Agreed response times (service levels finalised with counsel)</li>
+      </ul>
+      <a class="btn" href="pilot.html">Request a pilot</a>
+    </div>
+  </div>
+
+  <h2>What shapes an organisation's price</h2>
+  <div class="grid cols3">
+    <div class="card"><div class="label">Scope</div><p>How many domains and brands we watch, and how many people receive alerts.</p></div>
+    <div class="card"><div class="label">Analyst time</div><p>Review depth, briefings and response times your team needs.</p></div>
+    <div class="card"><div class="label">Sector</div><p>Critical-infrastructure clients carry same-day reporting duties and closer review.</p></div>
+  </div>
+
+  <h2>Every plan, every time</h2>
+  <div class="card"><ul class="rules">
+    <li>Passive, read-only monitoring of public and lawfully accessible sources. We never hack back.</li>
+    <li>We never buy data, pay criminals, or negotiate ransoms.</li>
+    <li>Minimum data: identifiers hashed or masked, no plain-text passwords stored or shown.</li>
+    <li>We monitor only domains you have proven you own or authorised in writing.</li>
+  </ul></div>
+
+  <div class="card cta">
+    <div><h3>Start with a pilot</h3><p>Tell us about your organisation. We scope the pilot with you, agree terms, verify your domains, and run the first scan.</p></div>
+    <a class="btn primary" href="pilot.html">Request a pilot</a>
+  </div>
+</main>
+<script>header("pricing.html");</script></body></html>

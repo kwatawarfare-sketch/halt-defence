@@ -1,20 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
 <title>Halt Check · Has my email or password leaked?</title></head><body>
-<section class="hero">
-  <img src="assets/blackhalt-emblem-signal.svg" alt="">
-  <h1>Halt Check</h1>
-  <p>Free and private. Your email, password and domain are hashed in your browser. Only the first 5 characters of a hash ever leave this page; nothing you type is stored.</p>
-  <div class="tabs" style="justify-content:center">
-    <button data-t="email" class="on">Email</button><button data-t="password">Password</button><button data-t="domain">Organisation domain</button>
-  </div>
-  <form class="check" id="f"><input id="q" type="email" placeholder="you@example.co.bw" autocomplete="off" required><button class="primary">Check</button></form>
-</section>
-<div class="result" id="out"></div>
-<section class="how">
-  <div class="card"><div class="label">1 · Hash locally</div><p>Your browser computes a SHA-1 hash. The address or password never leaves your device.</p></div>
-  <div class="card"><div class="label">2 · Send 5 characters</div><p>Only a 5-character prefix is sent. Thousands of different values share each prefix (k-anonymity).</p></div>
-  <div class="card"><div class="label">3 · Match on your device</div><p>We return every suffix in that bucket, padded with decoys. Your browser checks for a match.</p></div>
-</section>
+<main>
+<div class="check-grid">
+  <section class="check-intro">
+    <img class="emb" src="assets/blackhalt-emblem.svg" alt="">
+    <div class="crumb"><span>Halt Check</span><i>/</i><span>Public tool</span><i>/</i><span>Free</span></div>
+    <h1>Halt Check</h1>
+    <p class="lede">Free and private. Your email, password and domain are hashed in your browser. Only the first 5 characters of a hash ever leave this page; nothing you type is stored.</p>
+    <ol class="how">
+      <li><span class="k">01</span><b>Hash locally</b><p>Your browser computes a SHA-1 hash. The address or password never leaves your device.</p></li>
+      <li><span class="k">02</span><b>Send 5 characters</b><p>Only a 5-character prefix is sent. Thousands of different values share each prefix (k-anonymity).</p></li>
+      <li><span class="k">03</span><b>Match on your device</b><p>We return every suffix in that bucket, padded with decoys. Your browser checks for a match.</p></li>
+    </ol>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><span><b>Exposure query</b></span><span>k-anonymity · SHA-1 prefix</span></div>
+    <div class="panel-b">
+      <div class="tabs">
+        <button data-t="email" class="on">Email</button><button data-t="password">Password</button><button data-t="domain">Organisation domain</button>
+      </div>
+      <form class="check" id="f"><input id="q" type="email" placeholder="you@example.co.bw" autocomplete="off" required><button class="primary">Check</button></form>
+      <div class="sec-list"><div>Stored<b>Nothing</b></div><div>Sent<b>5-char prefix</b></div><div>Account<b>Not needed</b></div></div>
+      <div class="result" id="out"></div>
+    </div>
+  </section>
+</div>
+</main>
 <script>
 header("check.html");
 let mode = "email";

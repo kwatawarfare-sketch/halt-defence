@@ -1,29 +1,53 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="assets/blackhalt-emblem-signal.svg"><link rel="stylesheet" href="assets/halt.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
-<title>Halt Defence console</title></head><body>
+<title>Halt Defence console</title></head><body class="ops">
 <main>
-<section id="login" class="narrow hide" style="max-width:460px">
-  <div class="label">Halt Defence console</div><h1 style="font-size:34px;font-weight:900;margin:10px 0 18px">Sign in</h1>
-  <form id="lf"><label class="f"><span>Email</span><input class="i" name="email" type="email" required autocomplete="username"></label>
-  <label class="f"><span>Password</span><input class="i" name="password" type="password" autocomplete="current-password"></label>
-  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="primary">Sign in</button><button type="button" id="magic">Email me a sign-in link</button></div>
-  <div class="msg" id="lm"></div></form>
-  <p class="muted" style="margin-top:22px;font-size:13px">Accounts are created by Blackhalt administrators only. There is no public sign-up.</p>
+<section id="login" class="auth hide">
+  <div class="auth-panel">
+    <div class="auth-main">
+      <div class="auth-mark"><img class="em" src="assets/blackhalt-emblem.svg" alt=""><div><img class="wm" src="assets/blackhalt-wordmark.svg" alt="Blackhalt"><span class="prod">HALT DEFENCE</span></div></div>
+      <div class="label">Halt Defence console</div><h1>Sign in</h1>
+      <form id="lf"><label class="f"><span>Email</span><input class="i" name="email" type="email" required autocomplete="username"></label>
+      <label class="f"><span>Password</span><input class="i" name="password" type="password" autocomplete="current-password"></label>
+      <div class="btns"><button class="primary">Sign in</button><button type="button" id="magic">Email me a sign-in link</button></div>
+      <div class="msg" id="lm"></div></form>
+    </div>
+    <div class="auth-side">
+      <div class="label">Access notice</div>
+      <ul>
+        <li><i>01</i><span>Restricted system. Authorised Blackhalt staff and client users only.</span></li>
+        <li><i>02</i><span>Accounts are created by Blackhalt administrators only. There is no public sign-up.</span></li>
+        <li><i>03</i><span>Every action in the console is recorded in a tamper-evident audit log.</span></li>
+        <li><i>04</i><span>High and critical findings reach clients only after a Blackhalt analyst has reviewed them.</span></li>
+      </ul>
+      <div class="stamp">Halt Defence // TLP:CLEAR · Pilot</div>
+    </div>
+  </div>
 </section>
-<section id="pw" class="narrow hide" style="max-width:460px"><h1 style="font-size:30px;font-weight:900;margin:10px 0">Set a new password</h1>
+<section id="pw" class="auth hide" style="max-width:520px">
+  <div class="auth-panel" style="grid-template-columns:minmax(0,1fr)"><div class="auth-main">
+  <div class="label">Account security</div><h1>Set a new password</h1>
   <form id="pf"><label class="f"><span>New password (12+ characters)</span><input class="i" name="p" type="password" minlength="12" required autocomplete="new-password"></label>
-  <div style="margin-top:16px"><button class="primary">Save</button></div><div class="msg" id="pm"></div></form></section>
+  <div class="btns"><button class="primary">Save</button></div><div class="msg" id="pm"></div></form></div></div></section>
 <section id="app" class="hide">
-  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="label" id="who"></div><h1 style="font-size:34px;font-weight:900;margin-top:6px" id="title">Console</h1></div>
-  <div style="margin-left:auto;display:flex;gap:8px"><button id="chpw">Change password</button><button id="out">Sign out</button></div></div>
-  <div class="tabs" id="tabs"></div>
-  <div id="view"></div>
+  <aside class="rail">
+    <div class="label">Workspace</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="rail-foot">Session <b>active</b><br>Handling <b>TLP:CLEAR</b><br>Audit <b>recorded</b></div>
+  </aside>
+  <div class="ops-body">
+    <div class="ops-head">
+      <div class="who"><span class="av" aria-hidden="true" id="av"></span><div><div class="label" id="who"></div><h1 id="title">Console</h1></div></div>
+      <div class="ops-actions"><button id="chpw">Change password</button><button id="out">Sign out</button></div>
+    </div>
+    <div id="view"></div>
+  </div>
 </section>
 </main>
 <script>
 header("console.html");
 let ROLE = null, USER = null;
 const T = {
-  admin: [["queue", "Review queue"], ["cases", "Disclose cases"], ["orgs", "Clients"], ["users", "Users"], ["outbox", "Outbox"], ["audit", "Audit log"]],
+  admin: [["queue", "Review queue"], ["cases", "Disclose cases"], ["orgs", "Clients"], ["users", "Users"], ["pilots", "Pilot requests"], ["outbox", "Outbox"], ["audit", "Audit log"]],
   analyst: [["queue", "Review queue"], ["cases", "Disclose cases"], ["outbox", "Outbox"], ["audit", "Audit log"]],
   client: [["mine", "Alerts"], ["domains", "Domains"]],
 };
@@ -35,6 +59,7 @@ async function boot() {
   const { data: role } = await sb.rpc("my_role"); ROLE = role;
   $("#login").classList.add("hide"); $("#pw").classList.add("hide"); $("#app").classList.remove("hide");
   $("#who").textContent = `${USER.email} · ${ROLE || "no role assigned"}`;
+  $("#av").textContent = (USER.email || "?").slice(0, 2).toUpperCase();
   if (!ROLE) { $("#view").innerHTML = '<div class="card">Your account has no role yet. Ask a Blackhalt administrator.</div>'; return; }
   $("#title").textContent = ROLE === "client" ? "Halt Watch" : "Operations";
   $("#tabs").innerHTML = T[ROLE].map(([k, t]) => `<button data-v="${k}">${t}</button>`).join("");
@@ -129,6 +154,28 @@ const VIEWS = {
       const j = await r.json(); if (!r.ok) return show($("#um"), esc(j.error), "err");
       show($("#um"), `Created ${esc(j.email)} as ${esc(j.role)}.<br>Temporary password (shown once): <span class="mono">${esc(j.temporary_password)}</span><br>${esc(j.note)}`); };
   },
+  async pilots() {
+    const ST = ["new", "contacted", "scoping", "contracted", "declined", "spam"];
+    const { data, error } = await sb.from("pilot_requests").select("ref,org_name,sector,domains,contact_name,contact_role,contact_email,status,note,created_at").order("created_at", { ascending: false }).limit(300);
+    if (error) { $("#view").innerHTML = `<h2>Pilot requests</h2><div class="card muted">${esc(error.message)}</div>`; return; }
+    const rows = data || [];
+    $("#view").innerHTML = `<h2>Pilot requests <span class="count">${rows.length}</span></h2><div class="grid split"><div class="card scroll"><table><thead><tr><th>Ref</th><th>Received</th><th>Organisation</th><th>Contact</th><th>Status</th></tr></thead><tbody>${rows.map((r) => `
+      <tr class="row" data-p="${esc(r.ref)}"><td class="mono">${esc(r.ref)}</td><td class="mono">${day(r.created_at)}</td><td>${esc(r.org_name)}<div class="sub">${esc(r.sector || "")} · ${(r.domains || []).length} domain(s)</div></td>
+      <td>${esc(r.contact_name)}<div class="sub">${esc(r.contact_role || "")}</div></td><td><span class="status">${esc(r.status)}</span></td></tr>`).join("") || '<tr><td colspan="5" class="muted">No pilot requests yet.</td></tr>'}</tbody></table></div><div class="card detail" id="pd"><span class="muted">Select a request.</span></div></div>`;
+    $$("[data-p]").forEach((tr) => tr.onclick = () => {
+      const r = rows.find((x) => x.ref === tr.dataset.p);
+      $("#pd").innerHTML = `<div class="label">${esc(r.ref)}</div><h3>${esc(r.org_name)}</h3>
+        <div class="kv"><div>Sector</div><div>${esc(r.sector)}</div><div>Domains</div><div class="mono">${(r.domains || []).map(esc).join("<br>")}</div><div>Contact</div><div>${esc(r.contact_name)}</div><div>Role</div><div>${esc(r.contact_role)}</div>
+        <div>Email</div><div><a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a></div><div>Received</div><div class="mono">${esc(new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Africa/Gaborone" }))}</div><div>Status</div><div><span class="status">${esc(r.status)}</span></div></div>
+        ${r.note ? `<pre>${esc(r.note)}</pre>` : ""}
+        <h3 style="font-size:14px;margin-top:18px">Update</h3>
+        <select class="i" id="ps">${ST.map((x) => `<option${x === r.status ? " selected" : ""}>${x}</option>`).join("")}</select>
+        <textarea class="i" id="pn" placeholder="note (optional, recorded in the audit log)" style="margin-top:10px;min-height:70px"></textarea>
+        <div class="actions"><button class="primary" id="pu">Save status</button></div>
+        <p class="muted" style="font-size:12px;margin-top:10px">Nothing is monitored until the contract is signed and the client's domains are verified.</p>`;
+      $("#pu").onclick = async () => { if (await call("pilot_request_update", { p_ref: r.ref, p_status: $("#ps").value, p_note: $("#pn").value || null })) go("pilots"); };
+    });
+  },
   async outbox() {
     const { data } = await sb.from("outbox").select("created_at,to_email,subject,status,detail,sent_at").order("created_at", { ascending: false }).limit(200);
     $("#view").innerHTML = `<h2>Alert emails <span class="count">${(data || []).length}</span></h2><div class="card scroll"><table><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Detail</th></tr></thead><tbody>${(data || []).map((m) => `
@@ -166,6 +213,8 @@ $("#pf").onsubmit = async (e) => { e.preventDefault();
   if (error) return show($("#pm"), esc(error.message), "err"); $("#pw").classList.add("hide"); boot(); };
 $("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $("#chpw").onclick = () => { $("#app").classList.add("hide"); $("#pw").classList.remove("hide"); };
+// Presentation only: highlight the selected row in list/detail views.
+$("#view").addEventListener("click", (e) => { const tr = e.target.closest("tr.row"); if (!tr) return; $$("tr.row.sel").forEach((x) => x.classList.remove("sel")); tr.classList.add("sel"); });
 sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !ROLE) boot(); });
 boot();
 </script></body></html>
